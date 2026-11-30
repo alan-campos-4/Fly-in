@@ -1,4 +1,4 @@
-from .models import Graph, Path
+from .models import Graph
 from .parser import get_data_from_file
 from .parser_error import ParserError
 from .pathfinder import find_paths, PathFindingError

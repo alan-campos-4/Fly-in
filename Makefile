@@ -50,7 +50,3 @@ build:
 
 fclean:
 	@rm -rf .venv/
-
-compare_paths:
-	@uv run $(NAME) --map_file $(NUMBER)
-	@uv run $(NAME) --map_file $(NUMBER) --no-multipath

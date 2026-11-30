@@ -74,8 +74,8 @@ def shortest_distance(adj_list: list[set[int]], nodes: dict[int, Node],
         size:       the number of nodes in the graph.
 
     Returns:
-        a list of the nodes comprising the shortest path
-            between the start and end.
+        all the nodes comprising the shortest path between the start
+            end nodes.
 
     Raises:
         PathFindingError:   if end node could not be reached.
@@ -94,12 +94,12 @@ def shortest_distance(adj_list: list[set[int]], nodes: dict[int, Node],
             "The start and end nodes could not be connected to each other"
         )
     path = []
-    currentNode = end
+    current_node = end
     path.append(end)
     i = 0
-    while parent[currentNode] != -1 and i < size:
-        path.append(parent[currentNode])
-        currentNode = parent[currentNode]
+    while parent[current_node] != -1 and i < size:
+        path.append(parent[current_node])
+        current_node = parent[current_node]
         i += 1
     path.reverse()
     return tuple(path)
@@ -158,35 +158,10 @@ def check_edge_remove(adj_list: list[set[int]], nodes: dict[int, Node],
     return removable
 
 
-def sort_path_by_costs(paths: list[tuple[int, ...]],
-                       nodes: dict[int, Node]) -> list[tuple[int, ...]]:
-    """Sort the paths in accordance to their cost. The length of each path
-    as well as any restricted nodes within it will increase its cost.
-
-    Args:
-        paths:  the list of paths.
-        nodes:  the Graph's nodes.
-
-    Returns:
-        the list of paths sorted.
-    """
-    n_paths = len(paths)
-    costs = [0 for _ in range(n_paths)]
-    for i in range(n_paths):
-        for p in paths[i]:
-            zone = nodes[p].zone.value
-            if zone == 'restricted':
-                costs[i] += 2
-            else:
-                costs[i] += 1
-    sorted_paths = [x for _, x in sorted(zip(costs, paths))]
-    return sorted_paths
-
-
 def find_paths(g: Graph) -> None:
     """
-    Find the shortest path between the start and end nodes.
-    Once found, it will try to find alternate paths.
+    Find the shortest path between the start and end nodes. Then, it will try
+    to find alternate paths. All the paths will be saved in the Graph.
 
     If a graph is found to have removable edges, then it will enter a loop.
     This loops temporarily removes an edge from the adjancency list,
@@ -194,14 +169,9 @@ def find_paths(g: Graph) -> None:
     again with a different edge.
     Once all possible removable edges have been tried, the loop ends.
 
-    Returns:
-        a list containing one or more paths between the start and end nodes,
-            ordererd by cost.
-
     Raises:
         PathFindingError:   if the Graph is not solvable.
     """
-    valid_paths: list[tuple[int, ...]] = []
     nodes: dict[int, Node] = g.nodes
     start: int = g.start
     end: int = g.end

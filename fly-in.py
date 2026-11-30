@@ -5,7 +5,7 @@ import argparse
 import time
 import traceback
 from src import (
-    Graph, Path, ParserError, PathFindingError,
+    Graph, ParserError, PathFindingError,
     get_data_from_file, find_paths, travel
 )
 
@@ -18,11 +18,10 @@ def arguments() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser()
     parser.add_argument("--map_file", default=None)
-    parser.add_argument("--travel", action=argparse.BooleanOptionalAction,
-                        default=True)
     parser.add_argument("--multipath", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--log", action=argparse.BooleanOptionalAction)
+    parser.add_argument("--compare", action=argparse.BooleanOptionalAction)
     parser.add_argument("--visual", action=argparse.BooleanOptionalAction)
     return parser.parse_args()
 
@@ -91,10 +90,20 @@ def main() -> None:
         if args.log:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
-        if args.travel:
-            travel(g, args.log, args.multipath)
-            if args.log:
-                curr_time = time_passed("Movement", curr_time)
+        if args.compare:
+            turns, total, miss = travel(g, False, True, False)
+            print(f"Single path:   {turns} turns")
+            turns, total, miss = travel(g, False, True, True)
+            print(f"Multiple path: {turns} turns")
+        else:
+            turns, total, miss = travel(g, args.log, args.hide,
+                                        args.multipath)
+            print(f"{turns} turns")
+        if args.log:
+            curr_time = time_passed("Movement", curr_time)
+            print(f"Total turns: {turns}")
+            print(f"Average moves per turn: {(total / turns):.4f}")
+            print(f"Turns with no movement: {miss}")
         if args.visual:
             g.visualize()
     except OSError as e:
