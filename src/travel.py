@@ -1,14 +1,14 @@
 from .models import Graph, Node, Edge, Drone
 
 
-def display_drones(drones: list[Drone], nodes: dict[int, Node]) -> None:
+def display_drones(drones: list[Drone], node_names: list[str]) -> None:
     """Print the drones and the name their current node."""
     for d in drones:
         if d.curr_node != -1:
-            print(f"{d}-{nodes[d.curr_node].name} ", end='')
+            print(f"{d}-{node_names[d.curr_node]} ", end='')
         else:
-            print(f"{d}--{nodes[d.prev_node].name}"
-                  f"-{nodes[d.next_node].name} ", end='')
+            print(f"{d}--{node_names[d.prev_node]}"
+                  f"-{node_names[d.next_node]} ", end='')
     print()
 
 
@@ -160,6 +160,7 @@ def get_paths_id(g: Graph, paths: list[tuple[int, ...]],
                 assigned[p_i] += 1
             else:
                 p_i = 0
+            p_i += 1
 
     paths_id = [-1] * n_drones
     if n_paths == 1:
@@ -173,7 +174,17 @@ def get_paths_id(g: Graph, paths: list[tuple[int, ...]],
     return paths_id
 
 
-def travel(g: Graph, log: bool, hide: bool, multipath: bool) -> None:
+def create_drones(g: Graph, multipath: bool) -> list[Drone]:
+    n_drones = g.nb_drones
+    if multipath:
+        dp = get_paths_id(g, g.paths, g.n_paths, n_drones)
+    else:
+        dp = [0] * n_drones
+    drones = [Drone(ind=i, path=g.paths[dp[i]]) for i in range(n_drones)]
+    return drones
+
+
+def travel(g: Graph, drones: list[Drone], show: bool) -> tuple[int, int, int]:
     """Create a list of drones that will travel through the Graph from
     the start to the end following the paths given.
 
@@ -183,26 +194,14 @@ def travel(g: Graph, log: bool, hide: bool, multipath: bool) -> None:
 
     Args:
         g:          the Graph object.
-        log:        if True, display more information.
-        hide:       if True, hide the drone movement.
-        multipath:  if True, assign different paths for drones.
+        show:       if True, show the drone movement.
     """
     nodes = g.nodes
     edges = g.edges
-    n_drones = g.nb_drones
-    # Set the drones' path depending on the flag.
-    if multipath:
-        dp = get_paths_id(g, g.paths, g.n_paths, n_drones)
-    else:
-        dp = [0] * n_drones
-    drones = [Drone(ind=i, path=g.paths[dp[i]]) for i in range(n_drones)]
-    if log:
-        print("Assigned:")
-        for i in range(n_drones):
-            print(f"Drone {drones[i]} will take path {dp[i]}")
-        print()
+    node_names = [n.name for n in nodes.values()]
+
     # Set the start node with all drones in it.
-    nodes[g.start].curr_drones = n_drones
+    nodes[g.start].curr_drones = g.nb_drones
 
     t: int = 1
     moved_total = 0
@@ -214,8 +213,8 @@ def travel(g: Graph, log: bool, hide: bool, multipath: bool) -> None:
                 moved.append(d)
                 moved_total += 1
         if moved:
-            if not hide:
-                display_drones(moved, nodes)
+            if show:
+                display_drones(moved, node_names)
         else:
             no_moves_count += 1
         if no_moves_count > 4:
@@ -224,4 +223,5 @@ def travel(g: Graph, log: bool, hide: bool, multipath: bool) -> None:
         if all_finished(drones):
             break
         t += 1
+    nodes[g.end].curr_drones = 0
     return t, moved_total, no_moves_count

@@ -11,86 +11,123 @@
 ## Table of Contents
 
 1. [Description](#description)
+    - [Structure](#structure)
+    - [File Parsing](#file-parsing)
+    - [Pathinding Algorithm](#pathfinding-algorithm)
+    - [Movement Algorithm](#movement-algorithm)
 2. [Intructions](#instructions)
+    - [Commands](#commands)
+    - [Example Programs](#example-programs)
+    - [Map Files](#map-files)
+    - [Benchmarks](#benchmarks)
 3. [Resources](#resources)
 
 
 ## Description
+
+### Structure
+
+#### Class diagrams
+
+**Graph**
+
+A Graph is a non-linear data structure that consists of points, called nodes, and connections between those points, called edges. In this project, Graphs will be weighted and undirected.
+
+| Variable | Type | Description |
+|--|--|--|
+| nodes     | dict[int, Node] | All the Nodes in this Graph. |
+| edges     | dict[int, Edge] | all the edges in this graph, stored in a dict. |
+| start     | int | the index of this graph's starting node.
+| end       | int | the index of this graph's ending node.
+| nb_drones | int | the number of drones that will travel through this graph.
+| n_paths | int | the number of valid paths.
+| paths   | list[tuple[int]] | all the valid paths found between the start and end.
+| costs   | list[int] | the minimum cost, in turns, of each path.
+| spaces  | list[int] | the average space, in number of drones, of each path.
+
+**Node**
+
+| Variable | Type | Description |
+|--|--|--|
+| name  | str       | the name of this node, unique to each one.
+| x, y  | int, int  | the position of this node.
+| zone  | ZoneTypes | the zone this node is located in, defined by an enum.
+| color | str       | the color of this node.
+| max_drones  | int | the maximum amount of drones that can occupy this node.
+| curr_drones | int | the amount of drones occupying this node.
+
+**Edge**
+
+| Variable | Type | Description |
+|--|--|--|
+| node_a | int | the index of the first node in this edge.
+| node_b | int | the index of the second node in this edge.
+| occupancy | int | the amount of drones passing through this edge.
+| max_link_capaciy | int | the maximum amount of drones that can pass through this edge simultaniously.
+
+**Drone**
+
+| Variable | Type | Description |
+|--|--|--|
+| ind  | int | the index of this drone.
+| path | tuple[int] | the path this drone will go through.
+| pos  | int | the position of this drone within its path.
+| curr_node  | int | the index of the node this drone is located at.
+| next_node  | int | the index of the node this drone will try to move in the next turn.
+| prev_node  | int | the index of the node this drone was located at in the previous turn.
+| prev_edge  | int | the index of the edge this drone went through in the previous turn.
+| delivered  | bool | True if this drone has arrived at the end node.
+| in_transit | bool | True if this drone is traversing a restricted zone.
+
+#### Zone types
+
+**Normal zone**: the default value, they do not affect the program.
+
+**Blocked zones**: nodes marked with this zonetype are excluded from the adjancency list before pathfinding starts, thus preventing them from being used in the algorithm.
+
+**Priority zones**: nodes marked with this zonetype are checked during pathfinding and assigned as the parent of a node when appropiate.
+
+**Restricted zones**: nodes marked with this zonetype make the drone travelling towards it wait for a turn, i.e.: it doesn't move to the next node until the drone tries to move again in the following turn. This is achieved with a specific attribute that is set during the first turn and checked at the beginning of the second. Additionally, their presence will make a path less likely to be assigned to a drone.
 
 ### File Parsing
 
 The parsing function will read the file:
 
 ```txt
-# Medium Level 1: Dead end trap - drones might get stuck
 nb_drones: 5
 
 start_hub: start 0 0 [color=green]
-hub: junction 1 0 [color=yellow max_drones=2]
-hub: dead_end 1 1 [color=red]
-hub: correct_path 2 0 [color=blue]
-hub: intermediate 3 0 [color=blue]
+hub: slow_path1 1 -1 [zone=restricted color=red]
+hub: slow_path2 2 -1 [color=red]
+hub: fast_junction 1 0 [zone=priority color=blue max_drones=2]
+hub: fast_path 2 0 [zone=priority color=blue]
+hub: merge_point 3 0 [color=yellow max_drones=3]
 end_hub: goal 4 0 [color=green]
 
-connection: start-junction [max_link_capacity=2]
-connection: junction-dead_end
-connection: junction-correct_path
-connection: correct_path-intermediate
-connection: intermediate-goal
+connection: start-slow_path1
+connection: start-fast_junction
+connection: slow_path1-slow_path2
+connection: slow_path2-merge_point
+connection: fast_junction-fast_path
+connection: fast_path-merge_point
+connection: merge_point-goal [max_link_capacity=2]
 ```
 
 And return the following structure:
 
-|  |  |
-|--|--|
-| nodes | {<br>0: (start, 0, 0, green, normal, 0, 1),<br>1: (junction, 1, 0, yellow, normal, 0, 2),<br>2: (dead_end, 1, 1, red, normal, 0, 1),<br>3: (correct_path, 2, 0, blue, normal, 0, 1),<br>4: (intermediate, 3, 0, blue, normal, 0, 1),<br>5: (goal, 4, 0, green,  normal, 0, 1),<br>} |
-| edges | {<br>0: (0, 1, 0, 2),<br>1: (1, 2, 0, 1),<br>2: (1, 3, 0, 1),<br>3: (3, 4, 0, 1),<br>4: (4, 5, 0, 1),<br>}
-| start     | 0 |
-| end       | 5 |
-| nb_drones | 5 |
+|  |  |  |  |
+|--|--|--|--|
+| nodes | {<br>0: (start, 0, 0, green, normal, 0, 1),<br>1: (slow_path1, 1, -1, red, restricted, 0, 1),<br>2: (slow_path2, 2, -1, red, normal, 0, 1),<br>3: (fast_junction, 1, 0, blue, priority, 0, 2),<br>4: (fast_path, 2, 0, blue, priority, 0, 1),<br>5: (merge_point, 3, 0, yellow, normal, 0, 3),<br>6: (goal, 4, 0, green,  normal, 0, 1),<br>} | edges | {<br>0: (0, 1, 0, 1),<br>1: (0, 3, 0, 1),<br>2: (1, 2, 0, 1),<br>3: (2, 5, 0, 1),<br>4: (3, 4, 0, 1),<br>5: (4, 5, 0, 1),<br>6: (5, 6, 0, 2),<br>}
+| start     | 0 | nb_drones | 5 |
+| end       | 6 |   |   |
+
 
 ### Pathfinding Algorithm
 
-The first step in creating a path between the start and end nodes is to use the BFS (Breath First Search) algorithm. For this we start with an adjacency list: a list with each node in the graph and all its neighbors. 
+The first step in creating a path between the start and end nodes is to use the BFS (Breath First Search) algorithm. For this we start with an adjacency list (a list of sets where each element of the list represents a node, and each element in the set is a neighbor of that node).
 
 Given the example map file, the adjacency list will look like this:
 
-```
-0: 1
-1: 2, 3
-2: 1
-3: 1
-4: 3
-5: 4
-```
-
-The algorithm then iterates through all the nodes and examines its neighbors. If a neighbor hasn't been found before, assign the current node as its parent, and mark it as being the distance of the current node + 1.
-
-Given the example map file, the result will be like this:
-
-|  |  |  |  |  |  |  |
-|--|--|--|--|--|--|--|
-| Nodes  | 00 | 01 | 02 | 03 | 04 | 05 |
-| parent | -1 | 00 | 01 | 01 | 03 | 04 |
-| dist   | 00 | 01 | 02 | 02 | 03 | 04 |
-
-- **parent**:   such that parent[i] is the parent of i, meaning it will be the previous node to i in the path. It will be used to obtain the path.
-- **dist**:     such that dist[i] is the distance of i to the start node. Due to the implementation of the algorithm, if dist[end] has not been set, it means the end node could not be reached through its neighbors, and a path is not possible.
-
-To get the shortest path, we simply iterate through the parent array starting from the end.
-- For node 5, its parent is 4.
-- For node 4, its parent is 3.
-- For node 3, its parent is 1.
-- For node 1, its parent is 0.
-- 0 is the start.
-
-The path is (0, 1, 3, 4).
-
-#### Additional paths
-
-In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
-
-Imagine the following adjacency list:
 ```
 0: 1, 3, 
 1: 0, 2, 
@@ -100,48 +137,82 @@ Imagine the following adjacency list:
 5: 2, 4, 6, 
 6: 5
 ```
-where start is 0, end is 6, and the first path is `(0, 3, 4, 5, 6)`.
 
-Following our selection process, we find the edges (0,1), (0,3), (5,2), (5,4) and (5,6) to be removable.
+The algorithm then iterates through all the nodes and examines its neighbors. If a neighbor hasn't been found before, assign the current node as its parent, and mark it as being the distance of the current node + 1.
+
+Given the example map file, the result will be like this:
+
+|  |  |  |  |  |  |  |  |
+|--|--|--|--|--|--|--|--|
+| Nodes  | 00 | 01 | 02 | 03 | 04 | 05 | 06 |
+| parent | -1 | 00 | 01 | 00 | 03 | 04 | 05 |
+| dist   | 00 | 01 | 02 | 01 | 02 | 03 | 04 |
+
+- **parent**:   such that parent[i] is the parent of i, meaning it will be the previous node to i in the path. It will be used to obtain the path.
+- **dist**:     such that dist[i] is the distance of i to the start node. Due to the implementation of the algorithm, if dist[end] has not been set, it means the end node could not be reached through its neighbors, and a path is not possible.
+
+To get the shortest path, we follow these steps starting with the end as the current node, and already on the path. 
+- Check for the current node's parent.
+- If the current node's parent is -1, stop.
+- If it is not, add it to the path
+- Repeat the loop with current node's parent as the current node.
+
+This will result in a list of numbers [6, 5, 4, 3, 0]. If we reverse it we get the path from start to end, which is `(0, 3, 4, 5, 6)`.
+
+#### Additional paths
+
+In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
+
+Given the example map file and its adjancency list, we find the edges (0,1), (0,3), (5,2), (5,4) and (5,6) to be removable.
 We can temporarily remove one of these edges and run the BFS algorithm again to try find an alternate path.
 
-- With (0,1), (5,2) or (5,4) removed, the path will be the same as the first one.
-- With (0,3) removed, we get the alternate path `(0, 1, 2, 5, 6)`.
+- With (0,1) or (5,2) removed, the path will be the same as the first one.
 - With (5,6) removed, since 6 only has one neighbor, no path is possible.
+- With (0,3) or (5,4) removed, we get the alternate path `(0, 1, 2, 5, 6)`.
 
+All paths found are added to the Graph, alongside their *cost* and *space*.
+- Cost: the minimum amount of turns it would take for a drone to pass through it (2 for restricted zones, 1 for the rest).
+- Space: the average amount of drones that can pass through it (sum of all node's max_drones divided by the length of the path).
 
-#### Pathfinding limitations
+Based on these parameters, the paths are then sorted; lowest cost and highest spaces first, which will leave the list of available paths like this:
 
-- **Blocked zones**: nodes marked with this zonetype are excluded from the adjancency list before pathfinding starts, thus preventing them from being used in the algorithm.
-
-- **Priority zones**: nodes marked with this zonetype are checked during pathfinding and assigned as the parent of a node when appropiate.
-
-//////////////
-- **Restricted zones**: nodes marked with this zonetype make the drone travelling towards it wait for a turn, i.e.: it doesn't move to the next node until the drone tries to move again in the following turn. This is achieved with a specific attribute that is set during the first turn and checked at the beginning of the second. Additionally, their presence will make a path less likely to be assigned to a drone.
-
-/////////////
+|   | Path | Cost | Space |
+|---|---|---|---|
+| 0 | (0, 3, 4, 5, 6) | 5 | 3 |
+| 1 | (0, 1, 2, 5, 6) | 6 | 3 |
 
 ### Movement Algorithm
 
-Variables used during movement:
-```
-Node
-    max_drones:     the maximum amount of drones that can occupy this node.
-    curr_drones:    the amount of drones occupying this node.
+#### Path selection
 
-Edge
-    occupancy:          the amount of drones passing through this edge.
-    max_link_capaciy:   the maximum amount of drones that can pass through this edge simultaniously.
+Before the drone can start moving, they must be assigned a path. This can be done with a simple loop if there is only one path or more paths than drones. In the more complex maps, we can find a few paths for a large number of drones, and it is necessary to properly distribute them.
 
-Drone
-    pos:        the position of this drone within its path.
-    curr_node:  the node this drone is located at.
-    next_node:  the node this drone will try to move in the next turn.
-    prev_node:  the node this drone was located at in the previous turn.
-    prev_edge:  the edge this drone went through in the previous turn.
-    delivered:  True if this drone has arrived at the end node.
-    in_transit: True if this drone is traversing a restricted zone.
-```
+Firstly, every path is given a *limit*: an amount of drones that should be assigned; which will equal the number of drones times the path's space divided by the sum of the space of all paths. From here a loop will iterate through every drone to assing it a path, and will switch to the next path once the path's limit has been reached.
+
+For our case, where we have 5 drones, this will produce the current assignment: 
+
+|   | Path | Cost | Space | Limit | Drones |
+|---|---|---|---|---|---|
+| 0 | (0, 3, 4, 5, 6) | 5 | 3 | 2 | D1, D2 |
+| 1 | (0, 1, 2, 5, 6) | 6 | 3 | 2 | D3, D4 |
+
+If after the first loop there are drones which have not been assigned a path, we repeat it without checking for the limit, and just giving each drone a different path.
+
+|   | Path | Drones |
+|---|---|---|
+| 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
+| 1 | (0, 1, 2, 5, 6) | D3, D4 |
+
+
+
+
+
+
+
+
+
+
+#### Movement action
 
 The movement starts after setting every drone's current node as the start. Every drone's current and next node is set at initialization.
 From then on until the simulation ends, every turn, every drone will follow these actions.
@@ -187,6 +258,9 @@ From then on until the simulation ends, every turn, every drone will follow thes
 5. The drone is no longer in transit.
 6. The drone is marked as 'moved'.
 7. If it has now reached the end, free up space in the previous edge.
+
+
+
 
 ## Instructions
 
@@ -298,7 +372,7 @@ Movement done in 0.000349 seconds
 ```
 This will display which path has been taken by which drone, extra data on the drone's movement, and how much time has every part of the program taken.
 
-#### Map Files
+### Map Files
 
 These are all the pre-made map available for testing.
 
@@ -313,7 +387,7 @@ These are all the pre-made map available for testing.
 8. hard / 03_ultimate_challenge.txt
 9. challenger / 01_the_impossible_dream.txt
 
-#### Benchmarks
+### Benchmarks
 
 <table>
     <tr>
@@ -341,13 +415,13 @@ These are all the pre-made map available for testing.
         <td>03_priority_puzzle.txt</td><td>5</td><td>8</td><td>7</td>
     </tr>
     <tr>
-        <td rowspan=3>hard</td><td>01_maze_nightmare.txt</td><td>7</td><td>14</td><td>13</td>
+        <td rowspan=3>hard</td><td>01_maze_nightmare.txt</td><td>7</td><td>13</td><td>14</td>
     </tr>
     <tr>
         <td>02_capacity_hell.txt</td><td>6</td><td>16</td><td>13</td>
     </tr>
     <tr>
-        <td>03_ultimate_challenge.txt</td><td>13</td><td>32</td><td>26</td>
+        <td>03_ultimate_challenge.txt</td><td>13</td><td>26</td><td>32</td>
     </tr>
     <tr>
         <td>challenger</td><td>01_the_impossible_dream.txt</td><td>16</td><td>91</td><td>90</td>

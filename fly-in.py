@@ -6,7 +6,7 @@ import time
 import traceback
 from src import (
     Graph, ParserError, PathFindingError,
-    get_data_from_file, find_paths, travel
+    get_data_from_file, find_paths, create_drones, travel
 )
 
 
@@ -19,6 +19,8 @@ def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--map_file", default=None)
     parser.add_argument("--multipath", action=argparse.BooleanOptionalAction,
+                        default=True)
+    parser.add_argument("--show_drones", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--log", action=argparse.BooleanOptionalAction)
     parser.add_argument("--compare", action=argparse.BooleanOptionalAction)
@@ -73,6 +75,22 @@ def time_passed(msg: str, prev_time: float) -> float:
     return curr_time
 
 
+def drone_movement(g: Graph, args: argparse.Namespace, mp: bool) -> None:
+    """Makes
+    Args:
+        m
+    """
+    drones = create_drones(g, mp)
+    turns, total, miss = travel(g, drones, args.show_drones)
+    if args.log:
+        print(f"Total turns: {turns}")
+        print(f"Average moves per turn: {(total / turns):.4f}")
+        print(f"Turns with no movement: {miss}")
+        print()
+    else:
+        print(f"{turns} turns")
+
+
 def main() -> None:
     args = arguments()
     filename = menu(args.map_file)
@@ -91,19 +109,12 @@ def main() -> None:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
         if args.compare:
-            turns, total, miss = travel(g, False, True, False)
-            print(f"Single path:   {turns} turns")
-            turns, total, miss = travel(g, False, True, True)
-            print(f"Multiple path: {turns} turns")
+            drone_movement(g, args, False)
+            drone_movement(g, args, True)
         else:
-            turns, total, miss = travel(g, args.log, args.hide,
-                                        args.multipath)
-            print(f"{turns} turns")
+            drone_movement(g, args, args.multipath)
         if args.log:
             curr_time = time_passed("Movement", curr_time)
-            print(f"Total turns: {turns}")
-            print(f"Average moves per turn: {(total / turns):.4f}")
-            print(f"Turns with no movement: {miss}")
         if args.visual:
             g.visualize()
     except OSError as e:
