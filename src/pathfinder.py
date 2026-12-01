@@ -1,7 +1,8 @@
 from collections import deque
 from typing import Deque
 import random
-from .models import Graph, Node, Edge
+from .models import Graph, Edge
+from .errors import PathFindingError
 
 
 def print_adj_list(adj_list: list[set[int]], size: int) -> None:
@@ -12,12 +13,7 @@ def print_adj_list(adj_list: list[set[int]], size: int) -> None:
         print()
 
 
-class PathFindingError(Exception):
-    def __init__(self, message: str) -> None:
-        self.message = message
-
-
-def bfs(adj_list: list[set[int]], nodes: dict[int, Node],
+def bfs(adj_list: list[set[int]], zone_values: list[str],
         start: int, size: int) -> tuple[list[int], list[float]]:
     """Iterate through the graph to find the distance between the nodes
     and the parent of each node applying the Breadth First Search algorithm.
@@ -55,14 +51,14 @@ def bfs(adj_list: list[set[int]], nodes: dict[int, Node],
             # If it has been visited,
             # check if the neighboring node is a priority node,
             # and is not already the parent of this node.
-            elif (nodes[neighbor].zone.value == 'priority'
+            elif (zone_values[neighbor] == 'priority'
                     and parent[neighbor] != node):
                 # Set the neihboring node as the parent of the current node
                 parent[node] = neighbor
     return parent, dist
 
 
-def shortest_distance(adj_list: list[set[int]], nodes: dict[int, Node],
+def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
                       start: int, end: int, size: int) -> tuple[int, ...]:
     """Create a list of nodes indexes describing the shortest distance
     from start to the end nodes given.
@@ -80,7 +76,7 @@ def shortest_distance(adj_list: list[set[int]], nodes: dict[int, Node],
     Raises:
         PathFindingError:   if end node could not be reached.
     """
-    parent, dist = bfs(adj_list, nodes, start, size)
+    parent, dist = bfs(adj_list, zone_values, start, size)
     """
     print(f"        ", end='')
     print('  '.join([f"{a:02}" for a in nodes.keys()]))
@@ -105,14 +101,14 @@ def shortest_distance(adj_list: list[set[int]], nodes: dict[int, Node],
     return tuple(path)
 
 
-def get_adjacency_list(nodes: dict[int, Node], edges: dict[int, Edge],
-                       size: int) -> list[set[int]]:
+def get_adjacency_list(edges: dict[int, Edge], size: int,
+                       zone_values: list[str]) -> list[set[int]]:
     """Return the adjacency list based on the nodes and edges of the graph.
 
     Args:
-        nodes:  the graphs' nodes.
-        edges:  the graph's edges.
-        size:   the number of node in the graph
+        edges:          the graph's edges.
+        size:           the number of node in the graph
+        zone_values:    the zone types of every node in the graph.
 
     Return:
         the adjacency list of the graph, a list of sets where
@@ -121,17 +117,17 @@ def get_adjacency_list(nodes: dict[int, Node], edges: dict[int, Edge],
     """
     adl: list[set[int]] = [set() for _ in range(size)]
     for edge in edges.values():
-        zone_a = nodes[edge.node_a].zone.value
-        zone_b = nodes[edge.node_b].zone.value
+        zone_a = zone_values[edge.node_a]
+        zone_b = zone_values[edge.node_b]
         if zone_a != 'blocked' and zone_b != 'blocked':
             adl[edge.node_a].add(edge.node_b)
             adl[edge.node_b].add(edge.node_a)
     return adl
 
 
-def check_edge_remove(adj_list: list[set[int]], nodes: dict[int, Node],
+def check_edge_remove(adj_list: list[set[int]],
                       start: int, end: int,
-                      size: int) -> dict[int, set[int]]:
+                      size: int) -> set[tuple[int, int]]:
     """Find any node in the adjancency list with removable edges.
 
     In order for a path to be made between any two nodes, there must be
@@ -145,16 +141,16 @@ def check_edge_remove(adj_list: list[set[int]], nodes: dict[int, Node],
         size:       the number of nodes in the Graph.
 
     Returns:
-        a dict containing the of the nodes whose edges can be
-            removed, and their neighboring nodes.
+        a set containing edges that can be removed, as a tuple of two integers.
     """
-    removable = {}
+    removable = set()
     for i in range(size):
         neighbors = adj_list[i]
-        if len(neighbors) > 1 and (i == start or i == end):
-            removable.update({i: set(neighbors)})
-        elif len(neighbors) > 2:
-            removable.update({i: set(neighbors)})
+        if (((i == start or i == end) and len(neighbors) > 1)
+                or len(neighbors) > 2):
+            for n in neighbors:
+                if len(adj_list[n]) > 1:
+                    removable.add((i, n))
     return removable
 
 
@@ -172,47 +168,36 @@ def find_paths(g: Graph) -> None:
     Raises:
         PathFindingError:   if the Graph is not solvable.
     """
-    nodes: dict[int, Node] = g.nodes
-    start: int = g.start
-    end: int = g.end
-    size: int = len(g.nodes)
-    adj_list = get_adjacency_list(nodes, g.edges, size)
-    path = shortest_distance(adj_list, nodes, start, end, size)
+    zone_values = [n.zone.value for n in g.nodes.values()]
+    start = g.start
+    end = g.end
+    size = len(g.nodes)
+    adj_list = get_adjacency_list(g.edges, size, zone_values)
+    path = shortest_distance(adj_list, zone_values, start, end, size)
     g.add_path(path)
 
-    removable_edges = check_edge_remove(adj_list, nodes, start, end, size)
-    if removable_edges:
-        # Before the loop, randomly select a node.
-        node_a = random.choice(list(removable_edges.keys()))
-        while 1:
-            # At the start of the loop, randomly select one of the
-            # node's neighbors, and remove them both from the adj_list.
-            node_b = random.choice(list(removable_edges[node_a]))
-            adj_list[node_a].remove(node_b)
-            adj_list[node_b].remove(node_a)
-            # Try to find a new path with the reduced adj_list.
-            # If the path is solvable and not redundant,
-            # add it to the valid paths.
-            try:
-                new_path = shortest_distance(adj_list, nodes,
-                                             start, end, size)
-                if new_path not in g.paths and len(new_path) <= size:
-                    g.add_path(new_path)
-            except PathFindingError:
-                pass
-            # After checking if the new path is possible,
-            # restore the adj_list to its previous state.
-            adj_list[node_a].add(node_b)
-            adj_list[node_b].add(node_a)
-            # First, remove the neighbor used.
-            # If this leaves the node with no neighbors, remove the node.
-            #  If there are still other nodes in the dict, choose another.
-            #  If there are no more nodes, end the loop.
-            removable_edges[node_a].remove(node_b)
-            if not removable_edges[node_a]:
-                removable_edges.pop(node_a)
-                if removable_edges:
-                    node_a = random.choice(list(removable_edges.keys()))
-                else:
-                    break
+    removable_edges = check_edge_remove(adj_list, start, end, size)
+    while removable_edges:
+        # At the start of the loop, randomly select an edge as both
+        # its nodes, and remove them from the adj_list.
+        node_a, node_b = random.choice(list(removable_edges))
+        adj_list[node_a].remove(node_b)
+        adj_list[node_b].remove(node_a)
+        # Try to find a new path with the reduced adj_list.
+        # If the path is solvable and not redundant,
+        # add it to the valid paths.
+        try:
+            new_path = shortest_distance(adj_list, zone_values,
+                                         start, end, size)
+            if new_path not in g.paths and len(new_path) <= size:
+                g.add_path(new_path)
+        except PathFindingError:
+            pass
+        # After checking if the new path is possible,
+        # restore the adj_list to its previous state.
+        adj_list[node_a].add(node_b)
+        adj_list[node_b].add(node_a)
+        # Remove the pair used.
+        # If there are no more edges, the loop ends.
+        removable_edges.remove((node_a, node_b))
     g.sort_paths()

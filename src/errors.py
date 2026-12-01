@@ -12,7 +12,6 @@ class ParserError(Exception):
         linenum:    The number of the line where the error is found.
         message:    The error message.
     """
-
     filename: str
     linenum: int
     message: str
@@ -88,3 +87,29 @@ class ParserMessage(Exception):
             loc_str = str(loc[0])
             err_msg = "For variable '" + loc_str + "': " + err_msg
         return ParserMessage(err_msg)
+
+
+class StageException(Exception):
+    """A custom type of exception that stores at what stage of the program
+    the error occurs."""
+    stage: str
+
+    def __init__(self, message: str, stage: str) -> None:
+        self.message = message
+        self.stage = stage
+
+
+class PathFindingError(StageException):
+    """A custom StageException that is raised when an error occurs during
+    the pathfinding process."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, "path finding")
+
+
+class MovementError(StageException):
+    """A custom StageException that is raised when an error occurs during
+    the drone movement process."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message, "drone movement")

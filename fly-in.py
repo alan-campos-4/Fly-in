@@ -5,7 +5,7 @@ import argparse
 import time
 import traceback
 from src import (
-    Graph, ParserError, PathFindingError,
+    Graph, ParserError, StageException,
     get_data_from_file, find_paths, create_drones, travel
 )
 
@@ -122,8 +122,8 @@ def main() -> None:
         print(f"An error occured with the file '{filename}': {msg}.")
     except ParserError as e:
         print(e.get_message())
-    except PathFindingError as e:
-        print(f"An error occured during path finding: {e.message}")
+    except StageException as e:
+        print(f"An error occured during {e.stage}: {e.message}")
     except KeyboardInterrupt:
         print("\nProgram interrupted.")
     except Exception:

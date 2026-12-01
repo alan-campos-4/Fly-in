@@ -91,7 +91,7 @@ A Graph is a non-linear data structure that consists of points, called nodes, an
 
 ### File Parsing
 
-The parsing function will read the file:
+The parsing function will read a file like this:
 
 ```txt
 nb_drones: 5
@@ -163,11 +163,10 @@ This will result in a list of numbers [6, 5, 4, 3, 0]. If we reverse it we get t
 
 In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
 
-Given the example map file and its adjancency list, we find the edges (0,1), (0,3), (5,2), (5,4) and (5,6) to be removable.
+Given the example map file and its adjancency list, we find the edges (0,1), (0,3), (5,2) and (5,4) to be removable. (5,6) is not counted since 6 has no other edges.
 We can temporarily remove one of these edges and run the BFS algorithm again to try find an alternate path.
 
 - With (0,1) or (5,2) removed, the path will be the same as the first one.
-- With (5,6) removed, since 6 only has one neighbor, no path is possible.
 - With (0,3) or (5,4) removed, we get the alternate path `(0, 1, 2, 5, 6)`.
 
 All paths found are added to the Graph, alongside their *cost* and *space*.
@@ -201,15 +200,9 @@ If after the first loop there are drones which have not been assigned a path, we
 |   | Path | Drones |
 |---|---|---|
 | 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
-| 1 | (0, 1, 2, 5, 6) | D3, D4 |
+| 1 | (0, 1, 2, 5, 6) | D3, D4     |
 
-
-
-
-
-
-
-
+Now that all the drones have their path, we can let them fly through the graph.
 
 
 #### Movement action
@@ -258,6 +251,7 @@ From then on until the simulation ends, every turn, every drone will follow thes
 5. The drone is no longer in transit.
 6. The drone is marked as 'moved'.
 7. If it has now reached the end, free up space in the previous edge.
+
 
 
 
@@ -427,6 +421,7 @@ These are all the pre-made map available for testing.
         <td>challenger</td><td>01_the_impossible_dream.txt</td><td>16</td><td>91</td><td>90</td>
     </tr>
 </table>
+
 
 
 

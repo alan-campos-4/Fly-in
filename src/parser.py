@@ -1,7 +1,7 @@
 from typing import Any
 from pydantic import ValidationError
 from .models import Graph, Node, ZoneTypes, Edge
-from .parser_error import ParserError, ParserMessage
+from .errors import ParserError, ParserMessage
 
 
 # =============================================

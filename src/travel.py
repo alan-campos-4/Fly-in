@@ -1,4 +1,5 @@
 from .models import Graph, Node, Edge, Drone
+from .errors import MovementError
 
 
 def display_drones(drones: list[Drone], node_names: list[str]) -> None:
@@ -62,18 +63,23 @@ def try_to_move(d: Drone, nodes: dict[int, Node],
 
     Returns:
         True, if the drone has successfuly moved to the next node.
+
+    Raises:
+        MovementError:  if the drone cannot traverse through a restricted
+            zone in 2 turns.
     """
     moved = False
     next_node_av = is_node_available(nodes, d.next_node)
     # If the drone is set to arrive to a restricted node this turn,
     # change the current node, occupy it and free the edge traversed.
     if d.in_transit:
-        if next_node_av:
-            d.move_to_next_node()
-            nodes[d.prev_node].curr_drones -= 1
-            nodes[d.curr_node].curr_drones += 1
-            d.in_transit = False
-            moved = True
+        if not next_node_av:
+            raise MovementError(f"The drone {d} has been stuck in transit")
+        d.move_to_next_node()
+        nodes[d.prev_node].curr_drones -= 1
+        nodes[d.curr_node].curr_drones += 1
+        d.in_transit = False
+        moved = True
     else:
         edge_to_travel = find_edge_to_travel(edges, d.curr_node, d.next_node)
         edge_to_travel_av = is_edge_traversable(edges, edge_to_travel)
@@ -218,8 +224,7 @@ def travel(g: Graph, drones: list[Drone], show: bool) -> tuple[int, int, int]:
         else:
             no_moves_count += 1
         if no_moves_count > 4:
-            print("Drones are stuck")
-            break
+            raise MovementError("The drones are unable to move")
         if all_finished(drones):
             break
         t += 1
