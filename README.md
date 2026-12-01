@@ -273,13 +273,14 @@ make run
 The command has the following flags:
 
     --map_file N    Select a specific map file (1,9).
+    --all           Run the program with all the map files.
     --log           Show all the paths found and assigned.
 
 Examples
 ```bash
 make run ARGS="--map_file=0"
 make run ARGS="--map_file=5 --log"
-make run ARGS="--log --map_file=9"
+make run ARGS="--log --map_file=all"
 ```
 
 If you do not enter a map file with the flag, you will be prompted to select one at the start of the program:

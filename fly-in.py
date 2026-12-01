@@ -12,12 +12,19 @@ from src import (
 def arguments() -> argparse.Namespace:
     """Parse the arguments received through the command line.
 
-    - map_file:   the index for a map file.
-    - log:        whether to display the time taken between operations.
+    - map_file:     select one map file by inputting its index.
+    - all:          select all map files.
+    - log:          display more information and the time taken
+                        between operations.
+    - multipath:    distribute the drones across paths, True by default.
+    - show_drones:  display the movement of drones each turn, True by default.
+    - compare:      compare a map file with multipath True and False.
+    - visual:       display the graph. 
     """
     parser = argparse.ArgumentParser()
-    parser.add_argument("--map_file", default=None)
-    parser.add_argument("--all", action=argparse.BooleanOptionalAction)
+    command_group = parser.add_mutually_exclusive_group()
+    command_group.add_argument('--map_file', nargs='?')
+    command_group.add_argument('--all', action=argparse.BooleanOptionalAction)
     parser.add_argument("--multipath", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--show_drones", action=argparse.BooleanOptionalAction,
