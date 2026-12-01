@@ -98,6 +98,9 @@ class StageException(Exception):
         self.message = message
         self.stage = stage
 
+    def get_message(self) -> str:
+        return f"An error occured during {self.stage}: {self.message}."
+
 
 class PathFindingError(StageException):
     """A custom StageException that is raised when an error occurs during
