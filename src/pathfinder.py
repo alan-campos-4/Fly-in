@@ -5,14 +5,6 @@ from .models import Graph, Edge
 from .errors import PathFindingError
 
 
-def print_adj_list(adj_list: list[set[int]], size: int) -> None:
-    for i in range(size):
-        print(f"{i}: ", end='')
-        for a in adj_list[i]:
-            print(f"{a}, ", end='')
-        print()
-
-
 def bfs(adj_list: list[set[int]], zone_values: list[str],
         start: int, size: int) -> tuple[list[int], list[float]]:
     """Iterate through the graph to find the distance between the nodes
@@ -141,7 +133,7 @@ def check_edge_remove(adj_list: list[set[int]],
         size:       the number of nodes in the Graph.
 
     Returns:
-        a set containing edges that can be removed, as a tuple of two integers.
+        a set containing edges, as tuples of two integers, that can be removed.
     """
     removable = set()
     for i in range(size):

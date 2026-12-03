@@ -181,14 +181,13 @@ def get_paths_id(g: Graph, paths: list[tuple[int, ...]],
 
 
 def create_drones(g: Graph, multipath: bool) -> list[Drone]:
-    """Create a list of drones with their paths assigned
+    """Create a list of drones with their paths assigned.
 
     Args:
         g:          the Graph object.
         multipath:  if True, drones will be distributed across paths,
-            otherwise        
+            otherwise assign the first path.
     """
-
     n_drones = g.nb_drones
     if multipath:
         dp = get_paths_id(g, g.paths, g.n_paths, n_drones)
@@ -199,7 +198,7 @@ def create_drones(g: Graph, multipath: bool) -> list[Drone]:
 
 
 def travel(g: Graph, drones: list[Drone], show: bool) -> tuple[int, int, int]:
-    """Make the drones move through the Graph, following their own path.
+    """Make the drones travel through the Graph following their assigned paths.
 
     The movement follows turn scheduling. In every turn, each drone tries
     to move to its next node in its path. The drones that successfully move
@@ -207,8 +206,15 @@ def travel(g: Graph, drones: list[Drone], show: bool) -> tuple[int, int, int]:
 
     Args:
         g:      the Graph object.
-        drones: the list of drones that will travel through the Graph.
-        show:   if True, show the drone movement.
+        drones: the drones
+        bool:   if True, display each drone's path.
+
+    Returns:
+        the number of turns taken, the total amount movements made,
+            and the amount of turns in which no drone moved.
+
+    Raises:
+        MovementError:  if the drones cannot move for several turns.
     """
     nodes = g.nodes
     edges = g.edges

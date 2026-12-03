@@ -23,7 +23,17 @@
 3. [Resources](#resources)
 
 
+
+
+
 ## Description
+
+This project involves graph pathfinding and traversal. A Graph is a non-linear data structure that consists of points, called Nodes, and connections between those points, called Edges. In this project Graphs will be weighted (the Nodes of an Edges can be traversed in any direction) and undirected (each Edge will have a value that affects traversal).
+
+This program will:
+1. Build a Graph from a map file, from the provided selection or made by the user.
+2. Find the shortest path between the start and end Nodes, and any possible alternate paths.
+3. Make a series of Drones traverse the Graph following that path or paths.
 
 ### Structure
 
@@ -31,43 +41,42 @@
 
 **Graph**
 
-A Graph is a non-linear data structure that consists of points, called nodes, and connections between those points, called edges. In this project, Graphs will be weighted and undirected.
-
 | Variable | Type | Description |
 |--|--|--|
-| nodes     | dict[int, Node] | All the Nodes in this Graph. |
-| edges     | dict[int, Edge] | all the edges in this graph, stored in a dict. |
-| start     | int | the index of this graph's starting node.
-| end       | int | the index of this graph's ending node.
-| nb_drones | int | the number of drones that will travel through this graph.
+| nodes     | dict[int, Node] | all the Nodes in this Graph.
+| edges     | dict[int, Edge] | all the Edges in this Graph, stored in a dict.
+| start     | int | the index of this Graph's starting node.
+| end       | int | the index of this Graph's ending node.
+| nb_drones | int | the number of drones that will travel through this Graph.
 | n_paths | int | the number of valid paths.
 | paths   | list[tuple[int]] | all the valid paths found between the start and end.
-| costs   | list[int] | the minimum cost, in turns, of each path.
-| spaces  | list[int] | the average space, in number of drones, of each path.
+| costs   | list[int]        | the minimum cost, in turns, of each path.
+| spaces  | list[int]        | the average space, in number of drones, of each path.
 
 **Node**
 
-| Variable | Type | Description |
+|  |  |  |
 |--|--|--|
 | name  | str       | the name of this node, unique to each one.
-| x, y  | int, int  | the position of this node.
-| zone  | ZoneTypes | the zone this node is located in, defined by an enum.
+| x     | int       | the x position of this node.
+| y     | int       | the y position of this node.
+| zone  | ZoneTypes | the zone this node is located in.
 | color | str       | the color of this node.
 | max_drones  | int | the maximum amount of drones that can occupy this node.
 | curr_drones | int | the amount of drones occupying this node.
 
 **Edge**
 
-| Variable | Type | Description |
+|  |  |  |
 |--|--|--|
 | node_a | int | the index of the first node in this edge.
 | node_b | int | the index of the second node in this edge.
-| occupancy | int | the amount of drones passing through this edge.
+| occupancy        | int | the amount of drones passing through this edge.
 | max_link_capaciy | int | the maximum amount of drones that can pass through this edge simultaniously.
 
 **Drone**
 
-| Variable | Type | Description |
+|  |  |  |
 |--|--|--|
 | ind  | int | the index of this drone.
 | path | tuple[int] | the path this drone will go through.
@@ -79,7 +88,7 @@ A Graph is a non-linear data structure that consists of points, called nodes, an
 | delivered  | bool | True if this drone has arrived at the end node.
 | in_transit | bool | True if this drone is traversing a restricted zone.
 
-#### Zone types
+#### ZoneTypes
 
 **Normal zone**: the default value, they do not affect the program.
 
@@ -121,6 +130,49 @@ And return the following structure:
 | start     | 0 | nb_drones | 5 |
 | end       | 6 |   |   |
 
+#### Parsing Error Handling
+
+All errors found during file parsing will be handled by a *ParserError* and *ParserMessage*. The latter will retrieve an message explaining the error, and the former will display the message and at what point in the file it occured. A *ParserMessage*'s message will be either processed from a pydantic ValidationError, or taken from the `data/messages.json` file's list of predefined error messages.
+
+**ParserError**
+
+| Variable | Type | Description |
+|---|---|---|
+| filename | str | the name of the file in which the error is found. |
+| linenum  | str | the number of the line where the error is found. |
+| message  | str | the error message. |
+
+**ParserMessage**
+
+| Variable | Type | Description |
+|---|---|---|
+| message | str | the message that will be displayed for a given error. |
+| by_key()        | def | Load the json file containing the error messages, try to find one with the key, and save it in a ParserMesage instance. |
+| process_error() | def | Retrieve the error message of a Pydantic ValidationError and display it more clearly. |
+
+For example, the line:
+```txt
+connection: fast_path1-merge_point
+```
+contains the name of a non-existant node, so this exception will be raised
+```python
+raise ParserMessage.by_key('NODE_NOT_FOUND', node_name)  # node_name = 'fast_path1'
+```
+which will retrieve the error message:
+```json
+"NODE_NOT_FOUND": "Node with name {} could not be found",
+```
+
+The ParserMessage will be caught by:
+```python
+except ParserMessage as e:
+    raise ParserError(filepath, linenum, e.message)
+```
+which will caught in the `main()` function, resulting in this final display:
+```txt
+An error was found in file '03_priority_puzzle.txt' at line 17:
+    Node with name fast_path1 could not be found.
+```
 
 ### Pathfinding Algorithm
 
@@ -202,7 +254,7 @@ If after the first loop there are drones which have not been assigned a path, we
 | 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
 | 1 | (0, 1, 2, 5, 6) | D3, D4     |
 
-Now that all the drones have their path, we can let them fly through the graph.
+Now that all the drones have their path, we can let them fly through the Graph.
 
 
 #### Movement action
@@ -280,7 +332,7 @@ Examples
 ```bash
 make run ARGS="--map_file=0"
 make run ARGS="--map_file=5 --log"
-make run ARGS="--log --map_file=all"
+make run ARGS="--log --all"
 ```
 
 If you do not enter a map file with the flag, you will be prompted to select one at the start of the program:
@@ -369,7 +421,7 @@ This will display which path has been taken by which drone, extra data on the dr
 
 ### Map Files
 
-These are all the pre-made map available for testing.
+These are all the pre-made map files available for testing.
 
 0. easy / 01_linear_path.txt
 1. easy / 02_simple_fork.txt

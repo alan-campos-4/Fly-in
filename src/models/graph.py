@@ -72,6 +72,7 @@ class Graph(BaseModel):
         self.spaces = [s[1] for s in sorted_lists]
 
     def print_paths(self) -> None:
+        """Display the paths in the output."""
         print("Paths: ")
         for i in range(self.n_paths):
             print(f"{self.paths[i]}  [{self.costs[i]} | {self.spaces[i]}]")
@@ -81,10 +82,12 @@ class Graph(BaseModel):
     # ====================
 
     def addEdge(self, a: int, b: int) -> None:
+        """Add an edge to the visual list."""
         temp = [a, b]
         self.visual.append(temp)
 
     def visualize(self) -> None:
+        """Visualize the graph."""
         for edge in self.edges.values():
             self.addEdge(edge.node_a, edge.node_b)
         G = nx.Graph()

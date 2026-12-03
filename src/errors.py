@@ -17,6 +17,7 @@ class ParserError(Exception):
     message: str
 
     def __init__(self, filepath: str, ln: int, msg: str) -> None:
+        """Create the ParserError, store the filename."""
         f = filepath
         if '/' in f:
             f = f.split('/')[-1]
@@ -47,6 +48,7 @@ class ParserMessage(Exception):
     """
 
     def __init__(self, message: str) -> None:
+        """Set the error message."""
         self.message = message
 
     @classmethod
@@ -95,11 +97,13 @@ class StageException(Exception):
     stage: str
 
     def __init__(self, message: str, stage: str) -> None:
+        """Set the message and the stage of the error."""
         self.message = message
         self.stage = stage
 
     def get_message(self) -> str:
-        return f"An error occured during {self.stage}: {self.message}."
+        """Return a valid string output"""
+        return f"An error occured during {self.stage}:\n    {self.message}."
 
 
 class PathFindingError(StageException):
@@ -107,6 +111,7 @@ class PathFindingError(StageException):
     the pathfinding process."""
 
     def __init__(self, message: str) -> None:
+        """Set the stage as path finding, and set the message."""
         super().__init__(message, "path finding")
 
 
@@ -115,4 +120,5 @@ class MovementError(StageException):
     the drone movement process."""
 
     def __init__(self, message: str) -> None:
+        """Set the stage as drone movement, and set the message."""
         super().__init__(message, "drone movement")

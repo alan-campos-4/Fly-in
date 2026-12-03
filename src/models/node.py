@@ -35,10 +35,3 @@ class Node(BaseModel):
     color: str = Field(default="")
     max_drones: int = Field(default=1, ge=1)
     curr_drones: int = Field(default=0, ge=0)
-
-    def display(self) -> None:
-        print(f"  name:  {self.name}")
-        print(f"  pos:   [{self.x}, {self.y}]")
-        print(f"  zone:  {self.zone.value}")
-        print(f"  color: {self.color}")
-        print(f"  max:   {self.max_drones}")

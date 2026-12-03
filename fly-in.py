@@ -19,11 +19,11 @@ def arguments() -> argparse.Namespace:
     - multipath:    distribute the drones across paths, True by default.
     - show_drones:  display the movement of drones each turn, True by default.
     - compare:      compare a map file with multipath True and False.
-    - visual:       display the graph. 
+    - visual:       display the graph.
     """
     parser = argparse.ArgumentParser()
     command_group = parser.add_mutually_exclusive_group()
-    command_group.add_argument('--map_file', nargs='?')
+    command_group.add_argument('--map_file', nargs='?', type=int)
     command_group.add_argument('--all', action=argparse.BooleanOptionalAction)
     parser.add_argument("--multipath", action=argparse.BooleanOptionalAction,
                         default=True)
@@ -36,6 +36,7 @@ def arguments() -> argparse.Namespace:
 
 
 def get_options() -> dict[int, str]:
+    """Return all the available options for map files."""
     return {
         0: "easy/01_linear_path.txt",
         1: "easy/02_simple_fork.txt",
@@ -81,13 +82,6 @@ def option_menu(options: dict[int, str], map_file: int) -> str | None:
     return None
 
 
-def get_path(map_file: str | None) -> str:
-    """Turns the map filename into a usable path."""
-    if not map_file:
-        raise FileNotFoundError("No file was selected.")
-    return './maps/' + map_file
-
-
 def time_passed(msg: str, prev_time: float) -> float:
     """Return the time passed and display a message."""
     curr_time = time.time()
@@ -95,18 +89,23 @@ def time_passed(msg: str, prev_time: float) -> float:
     return curr_time
 
 
-def main(args: argparse.Namespace, filename: str) -> None:
+def main(args: argparse.Namespace, map_file: str) -> None:
     """The main function. Runs the program for a given file."""
 
-    def drone_movement(g: Graph, args: argparse.Namespace, mp: bool) -> None:
+    def drone_movement(g: Graph, log: bool, show: bool, mp: bool) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
             g:      the Graph object.
-            args:   the command line arguments.
-            mo:     the multipath flag.
+            log:    the log flag.
+            show:   the show_drones flag.
+            mp:     the multipath flag.
         """
         drones = create_drones(g, mp)
+        if args.log:
+            for d in drones:
+                print(f"{d} will follow path {d.path}")
+            print()
         turns, total, miss = travel(g, drones, args.show_drones)
         if args.log:
             print(f"Total turns: {turns}")
@@ -115,46 +114,52 @@ def main(args: argparse.Namespace, filename: str) -> None:
         else:
             print(f"{turns} turns")
 
+    filename: str = './maps/' + map_file
+    log: bool = args.log
     try:
-        if args.log:
+        if log:
             print(f"Map file: {filename}")
             curr_time = time.time()
         g: Graph = get_data_from_file(filename)
-        if args.log:
+        if log:
             curr_time = time_passed("Graph creation", curr_time)
         find_paths(g)
-        if args.log:
+        if log:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
         if args.compare:
-            drone_movement(g, args, False)
-            drone_movement(g, args, True)
+            print("Single path:")
+            drone_movement(g, log, args.show_drones, False)
+            print("Multiple paths:")
+            drone_movement(g, log, args.show_drones, True)
         else:
-            drone_movement(g, args, args.multipath)
-        if args.log:
+            drone_movement(g, log, args.show_drones, args.multipath)
+        if log:
             curr_time = time_passed("Movement", curr_time)
+            print()
         if args.visual:
             g.visualize()
     except (ParserError, StageException) as e:
         print(e.get_message())
+    except OSError as e:
+        msg = str(e).split(':')[0]
+        if ']' in msg:
+            msg = msg.split(']')[1].strip()
+        print(f"An error occured: {msg}.")
 
 
 if __name__ == "__main__":
-    args = arguments()
     options = get_options()
+    args = arguments()
     try:
         if args.all:
-            for index, f in options.items():
-                filename = get_path(f)
-                print(f"\n\n===== Map {index} =====")
-                main(args, filename)
+            for index, mapfile in options.items():
+                main(args, mapfile)
+                print()
         else:
-            fi = option_menu(options, args.map_file)
-            filename = get_path(fi)
-            main(args, filename)
-    except OSError as e:
-        msg = str(e).split(':')[0].split(']')[1].strip()
-        print(f"An error occured with the file '{filename}': {msg}.")
+            map_file = option_menu(options, args.map_file)
+            if map_file:
+                main(args, map_file)
     except KeyboardInterrupt:
         print("\nProgram interrupted.")
     except Exception:
