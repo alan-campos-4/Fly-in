@@ -14,7 +14,7 @@ def arguments() -> argparse.Namespace:
 
     - map_file:     select one map file by inputting its index.
     - all:          select all map files.
-    - log:          display more information and the time taken
+    - verbose:      display more information and the time taken
                         between operations.
     - multipath:    distribute the drones across paths, True by default.
     - show_drones:  display the movement of drones each turn, True by default.
@@ -23,13 +23,14 @@ def arguments() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser()
     command_group = parser.add_mutually_exclusive_group()
-    command_group.add_argument('--map_file', nargs='?', type=int)
-    command_group.add_argument('--all', action=argparse.BooleanOptionalAction)
+    command_group.add_argument("-m", "--map_file", nargs='?', type=int)
+    command_group.add_argument("-a", "--all",
+                               action=argparse.BooleanOptionalAction)
     parser.add_argument("--multipath", action=argparse.BooleanOptionalAction,
                         default=True)
     parser.add_argument("--show_drones", action=argparse.BooleanOptionalAction,
                         default=True)
-    parser.add_argument("--log", action=argparse.BooleanOptionalAction)
+    parser.add_argument("-v", "--verbose", action=argparse.BooleanOptionalAction)
     parser.add_argument("--compare", action=argparse.BooleanOptionalAction)
     parser.add_argument("--visual", action=argparse.BooleanOptionalAction)
     return parser.parse_args()
@@ -92,22 +93,22 @@ def time_passed(msg: str, prev_time: float) -> float:
 def main(args: argparse.Namespace, map_file: str) -> None:
     """The main function. Runs the program for a given file."""
 
-    def drone_movement(g: Graph, log: bool, show: bool, mp: bool) -> None:
+    def drone_movement(g: Graph, verbose: bool, show: bool, mp: bool) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
             g:      the Graph object.
-            log:    the log flag.
+            verbose:    the verbose flag.
             show:   the show_drones flag.
             mp:     the multipath flag.
         """
         drones = create_drones(g, mp)
-        if args.log:
+        if args.verbose:
             for d in drones:
                 print(f"{d} will follow path {d.path}")
             print()
         turns, total, miss = travel(g, drones, args.show_drones)
-        if args.log:
+        if args.verbose:
             print(f"Total turns: {turns}")
             print(f"Average moves per turn: {(total / turns):.4f}")
             print(f"Turns with no movement: {miss}")
@@ -115,26 +116,26 @@ def main(args: argparse.Namespace, map_file: str) -> None:
             print(f"{turns} turns")
 
     filename: str = './maps/' + map_file
-    log: bool = args.log
+    verbose: bool = args.verbose
     try:
-        if log:
+        if verbose:
             print(f"Map file: {filename}")
             curr_time = time.time()
         g: Graph = get_data_from_file(filename)
-        if log:
+        if verbose:
             curr_time = time_passed("Graph creation", curr_time)
         find_paths(g)
-        if log:
+        if verbose:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
         if args.compare:
             print("Single path:")
-            drone_movement(g, log, args.show_drones, False)
+            drone_movement(g, verbose, args.show_drones, False)
             print("Multiple paths:")
-            drone_movement(g, log, args.show_drones, True)
+            drone_movement(g, verbose, args.show_drones, True)
         else:
-            drone_movement(g, log, args.show_drones, args.multipath)
-        if log:
+            drone_movement(g, verbose, args.show_drones, args.multipath)
+        if verbose:
             curr_time = time_passed("Movement", curr_time)
             print()
         if args.visual:

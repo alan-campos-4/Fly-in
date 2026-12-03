@@ -13,14 +13,16 @@
 1. [Description](#description)
     - [Structure](#structure)
     - [File Parsing](#file-parsing)
-    - [Pathinding Algorithm](#pathfinding-algorithm)
-    - [Movement Algorithm](#movement-algorithm)
+    - [Program Ouput](#program-ouput)
 2. [Intructions](#instructions)
     - [Commands](#commands)
-    - [Example Programs](#example-programs)
     - [Map Files](#map-files)
     - [Benchmarks](#benchmarks)
-3. [Resources](#resources)
+3. [Algorithms](#algorithms)
+    - [Pathinding Algorithm](#pathfinding-algorithm)
+    - [Movement Algorithm](#movement-algorithm)
+4. [Example](#example-program)
+5. [Resources](#resources)
 
 
 
@@ -100,35 +102,7 @@ This program will:
 
 ### File Parsing
 
-The parsing function will read a file like this:
-
-```txt
-nb_drones: 5
-
-start_hub: start 0 0 [color=green]
-hub: slow_path1 1 -1 [zone=restricted color=red]
-hub: slow_path2 2 -1 [color=red]
-hub: fast_junction 1 0 [zone=priority color=blue max_drones=2]
-hub: fast_path 2 0 [zone=priority color=blue]
-hub: merge_point 3 0 [color=yellow max_drones=3]
-end_hub: goal 4 0 [color=green]
-
-connection: start-slow_path1
-connection: start-fast_junction
-connection: slow_path1-slow_path2
-connection: slow_path2-merge_point
-connection: fast_junction-fast_path
-connection: fast_path-merge_point
-connection: merge_point-goal [max_link_capacity=2]
-```
-
-And return the following structure:
-
-|  |  |  |  |
-|--|--|--|--|
-| nodes | {<br>0: (start, 0, 0, green, normal, 0, 1),<br>1: (slow_path1, 1, -1, red, restricted, 0, 1),<br>2: (slow_path2, 2, -1, red, normal, 0, 1),<br>3: (fast_junction, 1, 0, blue, priority, 0, 2),<br>4: (fast_path, 2, 0, blue, priority, 0, 1),<br>5: (merge_point, 3, 0, yellow, normal, 0, 3),<br>6: (goal, 4, 0, green,  normal, 0, 1),<br>} | edges | {<br>0: (0, 1, 0, 1),<br>1: (0, 3, 0, 1),<br>2: (1, 2, 0, 1),<br>3: (2, 5, 0, 1),<br>4: (3, 4, 0, 1),<br>5: (4, 5, 0, 1),<br>6: (5, 6, 0, 2),<br>}
-| start     | 0 | nb_drones | 5 |
-| end       | 6 |   |   |
+The program receives a map file from the maps/ folder and tries to parse it. It will read every line in the file, and if an error is found, it will be displayed in the output with a message, the file it originated from, and the line it occured in.
 
 #### Parsing Error Handling
 
@@ -174,135 +148,25 @@ An error was found in file '03_priority_puzzle.txt' at line 17:
     Node with name fast_path1 could not be found.
 ```
 
-### Pathfinding Algorithm
+### Program Ouput
 
-The first step in creating a path between the start and end nodes is to use the BFS (Breath First Search) algorithm. For this we start with an adjacency list (a list of sets where each element of the list represents a node, and each element in the set is a neighbor of that node).
-
-Given the example map file, the adjacency list will look like this:
+#### Normal traversal
 
 ```
-0: 1, 3, 
-1: 0, 2, 
-2: 1, 5, 
-3: 0, 4, 
-4: 3, 5, 
-5: 2, 4, 6, 
-6: 5
+D1-loop_a D2-loop_a 
+D1-loop_b D2-loop_b D3-loop_a D4-loop_a 
+D1-loop_b-exit_point D4-loop_d D5-loop_a 
 ```
+This is a display of all the movements executed by the drones, where each line is a new turn, and the number of turns at the end.
+In the 1st turn, drones D1 and D2 move to *loop_a*. In the next turn, those two move on to *loop_b*, and D3 and D4 take their place.
 
-The algorithm then iterates through all the nodes and examines its neighbors. If a neighbor hasn't been found before, assign the current node as its parent, and mark it as being the distance of the current node + 1.
+#### Restricted traversal
 
-Given the example map file, the result will be like this:
-
-|  |  |  |  |  |  |  |  |
-|--|--|--|--|--|--|--|--|
-| Nodes  | 00 | 01 | 02 | 03 | 04 | 05 | 06 |
-| parent | -1 | 00 | 01 | 00 | 03 | 04 | 05 |
-| dist   | 00 | 01 | 02 | 01 | 02 | 03 | 04 |
-
-- **parent**:   such that parent[i] is the parent of i, meaning it will be the previous node to i in the path. It will be used to obtain the path.
-- **dist**:     such that dist[i] is the distance of i to the start node. Due to the implementation of the algorithm, if dist[end] has not been set, it means the end node could not be reached through its neighbors, and a path is not possible.
-
-To get the shortest path, we follow these steps starting with the end as the current node, and already on the path. 
-- Check for the current node's parent.
-- If the current node's parent is -1, stop.
-- If it is not, add it to the path
-- Repeat the loop with current node's parent as the current node.
-
-This will result in a list of numbers [6, 5, 4, 3, 0]. If we reverse it we get the path from start to end, which is `(0, 3, 4, 5, 6)`.
-
-#### Additional paths
-
-In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
-
-Given the example map file and its adjancency list, we find the edges (0,1), (0,3), (5,2) and (5,4) to be removable. (5,6) is not counted since 6 has no other edges.
-We can temporarily remove one of these edges and run the BFS algorithm again to try find an alternate path.
-
-- With (0,1) or (5,2) removed, the path will be the same as the first one.
-- With (0,3) or (5,4) removed, we get the alternate path `(0, 1, 2, 5, 6)`.
-
-All paths found are added to the Graph, alongside their *cost* and *space*.
-- Cost: the minimum amount of turns it would take for a drone to pass through it (2 for restricted zones, 1 for the rest).
-- Space: the average amount of drones that can pass through it (sum of all node's max_drones divided by the length of the path).
-
-Based on these parameters, the paths are then sorted; lowest cost and highest spaces first, which will leave the list of available paths like this:
-
-|   | Path | Cost | Space |
-|---|---|---|---|
-| 0 | (0, 3, 4, 5, 6) | 5 | 3 |
-| 1 | (0, 1, 2, 5, 6) | 6 | 3 |
-
-### Movement Algorithm
-
-#### Path selection
-
-Before the drone can start moving, they must be assigned a path. This can be done with a simple loop if there is only one path or more paths than drones. In the more complex maps, we can find a few paths for a large number of drones, and it is necessary to properly distribute them.
-
-Firstly, every path is given a *limit*: an amount of drones that should be assigned; which will equal the number of drones times the path's space divided by the sum of the space of all paths. From here a loop will iterate through every drone to assing it a path, and will switch to the next path once the path's limit has been reached.
-
-For our case, where we have 5 drones, this will produce the current assignment: 
-
-|   | Path | Cost | Space | Limit | Drones |
-|---|---|---|---|---|---|
-| 0 | (0, 3, 4, 5, 6) | 5 | 3 | 2 | D1, D2 |
-| 1 | (0, 1, 2, 5, 6) | 6 | 3 | 2 | D3, D4 |
-
-If after the first loop there are drones which have not been assigned a path, we repeat it without checking for the limit, and just giving each drone a different path.
-
-|   | Path | Drones |
-|---|---|---|
-| 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
-| 1 | (0, 1, 2, 5, 6) | D3, D4     |
-
-Now that all the drones have their path, we can let them fly through the Graph.
-
-
-#### Movement action
-
-The movement starts after setting every drone's current node as the start. Every drone's current and next node is set at initialization.
-From then on until the simulation ends, every turn, every drone will follow these actions.
-
-**For any two nodes**
-
-1. Check if the next node has enough space for it.
-2. Check if the edge to traverse has enough space for it.
-3. If one of the checks fails, the drones does not move.
-4. If both checks are true, then it is able to move.
-5. Occupy the edge to traverse. If this is not the start, free up space in the previous edge.
-6. Update the drone's variables.
-    - the previous node is now the current one.
-    - the current node is now the next node.
-    - the next node is the following one from the path.
-7. Decrease the occupancy of the previous node and increase the current one's.
-8. The drone is marked as 'moved'.
-9. If it has now reached the end, free up space in the previous edge.
-
-**Move to a restricted node**
-
-1st turn
-1. Check if the next node has enough space for it.
-2. Check if the edge to traverse has enough space for it.
-3. If one of the checks fails, the drone does not move.
-3. If both checks are true, then it is able to move.
-5. Occupy the edge to traverse. If this is not the start, free up space in the previous edge.
-6. Update the drone's variables.
-    - the previous node is now the current one.
-    - the current node is -1.
-7. The drone is in transit.
-8. The drone is marked as 'moved'.
-
-2nd turn
-
-9. Check if the next node has enough space for it.
-10. If it is not available, the drone does not move.
-11. If it is, update the drone's variables.
-    - the previous node is now the current one.
-    - the current node is now the next node.
-    - the next node is the following one from the path.
-4. Decrease the occupancy of the previous node and increase the current one's.
-5. The drone is no longer in transit.
-6. The drone is marked as 'moved'.
-7. If it has now reached the end, free up space in the previous edge.
+```
+D1-fast_junction D3--start-slow_path1 
+D1-fast_path D2-fast_junction D3-slow_path1 
+```
+We can observe there are nodes whose output indicates they are between two nodes, such as D3 in the 1st turn. This is because the node it is travelling towards, *slow_path1* in this case, is a restricted area.
 
 
 
@@ -324,94 +188,23 @@ make run
 
 The command has the following flags:
 
-    --map_file N    Select a specific map file (1,9).
-    --all           Run the program with all the map files.
-    --log           Show all the paths found and assigned.
+    -m, --map_file N    Select a specific map file (1,9).
+    -a, --all           Run the program with all the map files.
+    -v, --verbose       Show the verbose output.
 
 Examples
 ```bash
-make run ARGS="--map_file=0"
-make run ARGS="--map_file=5 --log"
-make run ARGS="--log --all"
+make run ARGS="--map_file 0"
+make run ARGS="--map_file=5 --verbose"
+make run ARGS="-v --all"
 ```
-
-If you do not enter a map file with the flag, you will be prompted to select one at the start of the program:
-
-```txt
- 0. easy/01_linear_path.txt
- 1. easy/02_simple_fork.txt
- 2. easy/03_basic_capacity.txt
- 3. medium/01_dead_end_trap.txt
- 4. medium/02_circular_loop.txt
-...
-Select an option: 
-```
-
-### Example Programs
-
-#### Normal traversal
-
-Running the command `make run ARGS="--map_file=4"` will result in this output:
-```
-D1-loop_a D2-loop_a 
-D1-loop_b D2-loop_b D3-loop_a D4-loop_a 
-D1-loop_b-exit_point D4-loop_d D5-loop_a 
-D1-exit_point D3-loop_b D4-loop_c D5-loop_d D6-loop_a 
-D1-goal D2-loop_b-exit_point D5-loop_c D6-loop_d 
-D2-exit_point D4-loop_b D6-loop_c 
-D2-goal D3-loop_b-exit_point 
-D3-exit_point D5-loop_b 
-D3-goal D4-loop_b-exit_point 
-D4-exit_point D6-loop_b 
-D4-goal D5-loop_b-exit_point 
-D5-exit_point 
-D5-goal D6-loop_b-exit_point 
-D6-exit_point 
-D6-goal 
-15 turns
-```
-This is a display of all the movements executed by the drones, where each line is a new turn, and the number of turns at the end.
-In the 1st turn, drones D1 and D2 move to *loop_a*. In the next turn, those two move on to *loop_b*, and D3 and D4 take their place.
-
-#### Restricted traversal
-
-Running the command `make run ARGS="--map_file=5"` will result in this output:
-```
-D1-fast_junction D3--start-slow_path1 
-D1-fast_path D2-fast_junction D3-slow_path1 
-D1-merge_point D2-fast_path D3-slow_path2 D4--start-slow_path1 D5-fast_junction 
-D1-goal D2-merge_point D3-merge_point D4-slow_path1 D5-fast_path 
-D2-goal D3-goal D4-slow_path2 D5-merge_point 
-D4-merge_point D5-goal 
-D4-goal 
-Total turns: 7
-```
-We can observe there are nodes whose output indicates they are between two nodes, such as D3 in the 1st turn. This is because the node it is travelling towards, *slow_path1* in this case, is a restricted area.
 
 #### Verbose output
 
-Running the command `make run ARGS="--map_file=5 --log"` will result in this output:
 ```
-Map file: maps/medium/03_priority_puzzle.txt
-Graph creation done in 0.001385 seconds
-Path finding done in 0.000128 seconds
-Paths:
-(0, 3, 4, 5, 6)  [5 | 3]
-(0, 1, 2, 5, 6)  [6 | 3]
-Assigned:
-Drone D1 will take path 0
-Drone D2 will take path 0
-Drone D3 will take path 1
-Drone D4 will take path 1
-Drone D5 will take path 0
-
 D1-fast_junction D3--start-slow_path1
 D1-fast_path D2-fast_junction D3-slow_path1
-D1-merge_point D2-fast_path D3-slow_path2 D4--start-slow_path1 D5-fast_junction
-D1-goal D2-merge_point D3-merge_point D4-slow_path1 D5-fast_path
-D2-goal D3-goal D4-slow_path2 D5-merge_point
-D4-merge_point D5-goal
-D4-goal
+...
 Total turns: 7
 Average moves per turn: 3.1429
 Turns with no movement: 0
@@ -433,6 +226,18 @@ These are all the pre-made map files available for testing.
 7. hard / 02_capacity_hell.txt
 8. hard / 03_ultimate_challenge.txt
 9. challenger / 01_the_impossible_dream.txt
+
+If you do not enter a map file with the flag, you will be prompted to select one at the start of the program:
+
+```txt
+ 0. easy/01_linear_path.txt
+ 1. easy/02_simple_fork.txt
+ 2. easy/03_basic_capacity.txt
+ 3. medium/01_dead_end_trap.txt
+ 4. medium/02_circular_loop.txt
+...
+Select an option: 
+```
 
 ### Benchmarks
 
@@ -474,6 +279,214 @@ These are all the pre-made map files available for testing.
         <td>challenger</td><td>01_the_impossible_dream.txt</td><td>16</td><td>91</td><td>90</td>
     </tr>
 </table>
+
+
+
+
+
+## Algorithms
+
+### Pathfinding Algorithm
+
+The first step in creating a path between the start and end nodes is to use the BFS (Breath First Search) algorithm. For this we start with an adjacency list (a list of sets where each element of the list represents a node, and each element in the set is a neighbor of that node).
+
+The algorithm then iterates through all the nodes and examines its neighbors, as it builds two arrays.
+
+- **parent**:   such that parent[i] is the parent of i, meaning it will be the previous node to i in the path. It will be used to obtain the path.
+- **dist**:     such that dist[i] is the distance of i to the start node. Due to the implementation of the algorithm, if dist[end] has not been set, it means the end node could not be reached through its neighbors, and a path is not possible.
+
+If a neighbor hasn't been found before, assign the current node as its parent, and mark it as being the distance of the current node + 1.
+
+To get the shortest path, we follow these steps starting with the end as the current node, and already on the path. 
+- Check for the current node's parent.
+- If the current node's parent is -1, stop.
+- If it is not, add it to the path
+- Repeat the loop with current node's parent as the current node.
+
+#### Additional paths
+
+In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
+
+We can temporarily remove one of these edges and run the BFS algorithm again to try find an alternate path. All paths found are added to the Graph, alongside their *cost* and *space*.
+- **costs**: such that costs[i] is the minimum amount of turns it would take for a drone to pass through paths[i] (2 for restricted zones, 1 for the rest).
+- **spaces**: such that spaces[i] is the average amount of drones that can pass through paths[i] (sum of all node's max_drones divided by the length of the path).
+
+Based on these parameters, the paths are then sorted; lowest cost and highest spaces first, which will leave the list of available paths like this:
+
+### Movement Algorithm
+
+#### Path selection
+
+Before the drone can start moving, they must be assigned a path. This can be done with a simple loop if there is only one path or more paths than drones. In the more complex maps, we can find a few paths for a large number of drones, and it is necessary to properly distribute them.
+
+Firstly, every path is given a *limit*: an amount of drones that should be assigned; which will equal the number of drones times the path's space divided by the sum of the space of all paths. From here a loop will iterate through every drone to assing it a path, and will switch to the next path once the path's limit has been reached.
+
+If after the first loop there are drones which have not been assigned a path, we repeat it without checking for the limit, and just giving each drone a different path.
+
+#### Movement action
+
+The movement starts after setting every drone's current node as the start. Every drone's current and next node is set at initialization.
+From then on until the simulation ends, every turn, every drone will follow these actions.
+
+**For any two nodes**
+
+1. Check if the next node has enough space for it.
+2. Check if the edge to traverse has enough space for it.
+3. If one of the checks fails, the drones does not move.
+4. If both checks are true, then it is able to move.
+5. Occupy the edge to traverse. If this is not the start, free up space in the previous edge.
+6. Update the drone's variables.
+    - the previous node is now the current one.
+    - the current node is now the next node.
+    - the next node is the following one from the path.
+7. Decrease the occupancy of the previous node and increase the current one's.
+8. The drone is marked as 'moved'.
+9. If it has now reached the end, free up space in the previous edge.
+
+**Move to a restricted node**
+
+1st turn
+1. Check if the next node has enough space for it.
+2. Check if the edge to traverse has enough space for it.
+3. If one of the checks fails, the drone does not move.
+3. If both checks are true, then it is able to move.
+5. Occupy the edge to traverse. If this is not the start, free up space in the previous edge.
+6. Update the drone's variables.
+    - the previous node is now the current one.
+    - the current node is -1.
+7. The drone is in transit.
+8. The drone is marked as 'moved'.
+
+2nd turn
+9. Check if the next node has enough space for it.
+10. If it is not available, the drone does not move.
+11. If it is, update the drone's variables.
+    - the previous node is now the current one.
+    - the current node is now the next node.
+    - the next node is the following one from the path.
+4. Decrease the occupancy of the previous node and increase the current one's.
+5. The drone is no longer in transit.
+6. The drone is marked as 'moved'.
+7. If it has now reached the end, free up space in the previous edge.
+
+
+
+
+
+## Example Program
+
+For this example will run the program with the file `priority_puzzle.txt`, of medium difficulty.
+
+```txt
+nb_drones: 5
+
+start_hub: start 0 0 [color=green]
+hub: slow_path1 1 -1 [zone=restricted color=red]
+hub: slow_path2 2 -1 [color=red]
+hub: fast_junction 1 0 [zone=priority color=blue max_drones=2]
+hub: fast_path 2 0 [zone=priority color=blue]
+hub: merge_point 3 0 [color=yellow max_drones=3]
+end_hub: goal 4 0 [color=green]
+
+connection: start-slow_path1
+connection: start-fast_junction
+connection: slow_path1-slow_path2
+connection: slow_path2-merge_point
+connection: fast_junction-fast_path
+connection: fast_path-merge_point
+connection: merge_point-goal [max_link_capacity=2]
+```
+
+The parsing function will create a Graph wil the following data:
+
+|  |  |  |  |
+|--|--|--|--|
+| nodes | {<br>0: (start, 0, 0, green, normal, 0, 1),<br>1: (slow_path1, 1, -1, red, restricted, 0, 1),<br>2: (slow_path2, 2, -1, red, normal, 0, 1),<br>3: (fast_junction, 1, 0, blue, priority, 0, 2),<br>4: (fast_path, 2, 0, blue, priority, 0, 1),<br>5: (merge_point, 3, 0, yellow, normal, 0, 3),<br>6: (goal, 4, 0, green,  normal, 0, 1),<br>} | edges | {<br>0: (0, 1, 0, 1),<br>1: (0, 3, 0, 1),<br>2: (1, 2, 0, 1),<br>3: (2, 5, 0, 1),<br>4: (3, 4, 0, 1),<br>5: (4, 5, 0, 1),<br>6: (5, 6, 0, 2),<br>}
+| start     | 0 | nb_drones | 5 |
+| end       | 6 |   |   |
+
+Given this file, the adjacency list will look like this:
+```
+0: 1, 3, 
+1: 0, 2, 
+2: 1, 5, 
+3: 0, 4, 
+4: 3, 5, 
+5: 2, 4, 6, 
+6: 5
+```
+from which the BFS algorithm builds its parent and dist arrays.
+|  |  |  |  |  |  |  |  |
+|--|--|--|--|--|--|--|--|
+| Nodes  | 00 | 01 | 02 | 03 | 04 | 05 | 06 |
+| parent | -1 | 00 | 01 | 00 | 03 | 04 | 05 |
+| dist   | 00 | 01 | 02 | 01 | 02 | 03 | 04 |
+
+This will result in a list of numbers [6, 5, 4, 3, 0]. If we reverse it we get the path from start to end, which is `(0, 3, 4, 5, 6)`.
+
+With the primary path done we can look for alternate paths. We find the edges (0,1), (0,3), (5,2) and (5,4) to be removable. (5,6) is not counted since 6 has no other edges.
+- With (0,1) or (5,2) removed, the path will be the same as the first one.
+- With (0,3) or (5,4) removed, we get the alternate path `(0, 1, 2, 5, 6)`.
+
+Now we have 2 possible paths, each with their own cost and space. 
+
+|   | Path | Cost | Space |
+|---|---|---|---|
+| 0 | (0, 3, 4, 5, 6) | 5 | 3 |
+| 1 | (0, 1, 2, 5, 6) | 6 | 3 |
+
+For our case, where we have 5 drones, this will produce the current assignment: 
+
+|   | Path | Cost | Space | Limit | Drones |
+|---|---|---|---|---|---|
+| 0 | (0, 3, 4, 5, 6) | 5 | 3 | 2 | D1, D2 |
+| 1 | (0, 1, 2, 5, 6) | 6 | 3 | 2 | D3, D4 |
+
+Since D5 is left after the first loop, it will be assigned to the first path.
+
+|   | Path | Drones |
+|---|---|---|
+| 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
+| 1 | (0, 1, 2, 5, 6) | D3, D4     |
+
+Now that all the drones have their path, we can let them fly through the Graph. These drone, following their assigned path, will produce this output:
+```
+D1-fast_junction D3--start-slow_path1 
+D1-fast_path D2-fast_junction D3-slow_path1 
+D1-merge_point D2-fast_path D3-slow_path2 D4--start-slow_path1 D5-fast_junction 
+D1-goal D2-merge_point D3-merge_point D4-slow_path1 D5-fast_path 
+D2-goal D3-goal D4-slow_path2 D5-merge_point 
+D4-merge_point D5-goal 
+D4-goal 
+7 turns
+```
+
+If we run the same map file with the verbose flag enabled, we will see this result:
+```
+Map file: ./maps/medium/03_priority_puzzle.txt
+Graph creation done in 0.000278 seconds
+Path finding done in 0.000126 seconds
+Paths: 
+(0, 3, 4, 5, 6)  [5 | 3]
+(0, 1, 2, 5, 6)  [6 | 3]
+D1 will follow path (0, 3, 4, 5, 6)
+D2 will follow path (0, 3, 4, 5, 6)
+D3 will follow path (0, 1, 2, 5, 6)
+D4 will follow path (0, 1, 2, 5, 6)
+D5 will follow path (0, 3, 4, 5, 6)
+
+D1-fast_junction D3--start-slow_path1 
+D1-fast_path D2-fast_junction D3-slow_path1 
+D1-merge_point D2-fast_path D3-slow_path2 D4--start-slow_path1 D5-fast_junction 
+D1-goal D2-merge_point D3-merge_point D4-slow_path1 D5-fast_path 
+D2-goal D3-goal D4-slow_path2 D5-merge_point 
+D4-merge_point D5-goal 
+D4-goal 
+Total turns: 7
+Average moves per turn: 3.1429
+Turns with no movement: 0
+Movement done in 0.000407 seconds
+```
 
 
 
