@@ -102,7 +102,7 @@ This program will:
 
 ### File Parsing
 
-The program receives a map file from the maps/ folder and tries to parse it. It will read every line in the file, and if an error is found, it will be displayed in the output with a message, the file it originated from, and the line it occured in.
+The program receives a map file from the `maps/` folder and tries to parse it. It will read every line in the file, and if an error is found, it will be displayed in the output with a message, the file it originated from, and the line it occured in.
 
 #### Parsing Error Handling
 
@@ -375,7 +375,7 @@ From then on until the simulation ends, every turn, every drone will follow thes
 
 ## Example Program
 
-For this example will run the program with the file `priority_puzzle.txt`, of medium difficulty.
+For this example will run the program with the file **priority_puzzle.txt**, found on the `maps/medium/` directory, which visually represented at the top of this README.md. Here are its contents:
 
 ```txt
 nb_drones: 5
@@ -469,11 +469,11 @@ Path finding done in 0.000126 seconds
 Paths: 
 (0, 3, 4, 5, 6)  [5 | 3]
 (0, 1, 2, 5, 6)  [6 | 3]
-D1 will follow path (0, 3, 4, 5, 6)
-D2 will follow path (0, 3, 4, 5, 6)
-D3 will follow path (0, 1, 2, 5, 6)
-D4 will follow path (0, 1, 2, 5, 6)
-D5 will follow path (0, 3, 4, 5, 6)
+D1 will follow path 0
+D2 will follow path 0
+D3 will follow path 1
+D4 will follow path 1
+D5 will follow path 0
 
 D1-fast_junction D3--start-slow_path1 
 D1-fast_path D2-fast_junction D3-slow_path1 

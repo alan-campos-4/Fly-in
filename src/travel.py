@@ -180,34 +180,22 @@ def get_paths_id(g: Graph, paths: list[tuple[int, ...]],
     return paths_id
 
 
-def create_drones(g: Graph, multipath: bool) -> list[Drone]:
-    """Create a list of drones with their paths assigned.
-
-    Args:
-        g:          the Graph object.
-        multipath:  if True, drones will be distributed across paths,
-            otherwise assign the first path.
-    """
-    n_drones = g.nb_drones
-    if multipath:
-        dp = get_paths_id(g, g.paths, g.n_paths, n_drones)
-    else:
-        dp = [0] * n_drones
-    drones = [Drone(ind=i, path=g.paths[dp[i]]) for i in range(n_drones)]
-    return drones
-
-
-def travel(g: Graph, drones: list[Drone], show: bool) -> tuple[int, int, int]:
+def travel(g: Graph, verbose: bool, show: bool, multipath: bool
+           ) -> tuple[int, int, int]:
     """Make the drones travel through the Graph following their assigned paths.
+
+    Create the list of drones from the list of drone paths, depending on
+    the value of the multipath flag.
 
     The movement follows turn scheduling. In every turn, each drone tries
     to move to its next node in its path. The drones that successfully move
     are displayed in the output.
 
     Args:
-        g:      the Graph object.
-        drones: the drones
-        bool:   if True, display each drone's path.
+        g:          the Graph object.
+        verbose:    if True, display each drone's path.
+        show:       if True, display all the drones that move each turn.
+        multipath:  if True, distribute drones across paths.
 
     Returns:
         the number of turns taken, the total amount movements made,
@@ -218,10 +206,22 @@ def travel(g: Graph, drones: list[Drone], show: bool) -> tuple[int, int, int]:
     """
     nodes = g.nodes
     edges = g.edges
+    n_drones = g.nb_drones
     node_names = [n.name for n in nodes.values()]
 
     # Set the start node with all drones in it.
-    nodes[g.start].curr_drones = g.nb_drones
+    nodes[g.start].curr_drones = n_drones
+
+    # Create the list of drones.
+    if multipath:
+        dp = get_paths_id(g, g.paths, g.n_paths, n_drones)
+    else:
+        dp = [0] * n_drones
+    drones = [Drone(ind=i, path=g.paths[dp[i]]) for i in range(n_drones)]
+    if verbose:
+        for i in range(n_drones):
+            print(f"{drones[i]} will follow path {dp[i]}")
+        print()
 
     t: int = 1
     moved_total = 0

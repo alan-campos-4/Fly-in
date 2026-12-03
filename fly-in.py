@@ -5,7 +5,7 @@ import time
 import traceback
 from src import (
     Graph, ParserError, StageException,
-    get_data_from_file, find_paths, create_drones, travel
+    get_data_from_file, find_paths, travel
 )
 
 
@@ -97,18 +97,13 @@ def main(args: argparse.Namespace, map_file: str) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
-            g:      the Graph object.
+            g:          the Graph object.
             verbose:    the verbose flag.
-            show:   the show_drones flag.
-            mp:     the multipath flag.
+            show:       the show_drones flag.
+            mp:         the multipath flag.
         """
-        drones = create_drones(g, mp)
-        if args.verbose:
-            for d in drones:
-                print(f"{d} will follow path {d.path}")
-            print()
-        turns, total, miss = travel(g, drones, args.show_drones)
-        if args.verbose:
+        turns, total, miss = travel(g, verbose, show, mp)
+        if verbose:
             print(f"Total turns: {turns}")
             print(f"Average moves per turn: {(total / turns):.4f}")
             print(f"Turns with no movement: {miss}")
