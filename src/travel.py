@@ -129,14 +129,15 @@ def try_to_move(d: Drone, nodes: dict[int, Node],
         d.move_to_next_node()
         # nodes[d.prev_node].curr_drones -= 1
         nodes[d.curr_node].curr_drones += 1
-        edges[d.prev_edge].occupancy -= 1
+        # edges[d.prev_edge].occupancy -= 1
         d.in_transit = False
         moved = True
     else:
         edge_to_travel = find_edge_to_travel(edges, d.curr_node, d.next_node)
         edge_to_travel_av = is_edge_traversable(edges, edge_to_travel)
         next_node_restricted = nodes[d.next_node].zone.value == 'restricted'
-        if (next_node_av and edge_to_travel_av) or (next_node_restricted and edge_to_travel_av):
+        if (next_node_av and edge_to_travel_av) or (next_node_restricted
+                                                    and edge_to_travel_av):
             # If there is a previous edge or node, leave it.
             #if d.prev_edge != -1:
             #    edges[d.prev_edge].occupancy -= 1
@@ -239,7 +240,6 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
             no_moves_count += 1
         if no_moves_count > 4:
             raise MovementError("The drones are unable to move")
-        print(f"nodes {[n.curr_drones for n in nodes.values()]}")
         if delivered_count == n_drones:
             break
         t += 1

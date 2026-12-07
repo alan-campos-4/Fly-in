@@ -360,11 +360,11 @@ From then on until the simulation ends, every turn, every drone will follow thes
     </tr>
     <tr>
         <td>02_circular_loop.txt</td>
-        <td>10 (12) ...</td><td>15</td><td>15</td>
+        <td>10 (12) ...</td><td>10</td><td>10</td>
     </tr>
     <tr>
         <td>03_priority_puzzle.txt</td>
-        <td>6 (7)</td><td>8</td><td>7</td>
+        <td>6 (7)</td><td>8</td><td>6</td>
     </tr>
     <tr>
         <td rowspan=3>hard</td>
