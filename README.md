@@ -530,14 +530,17 @@ Movement done in 0.000407 seconds
 
 The AI chatbot Claude was used to resolve incedental problems and unexpected results. No code was provided.
 
+if (next_node_av and edge_to_travel_av) or (next_node_restricted
+                                                    and edge_to_travel_av):
 
-D1-loop_a D2-loop_a 
-D1-loop_b D2-loop_b D3-loop_a D4-loop_a 
-D1--loop_b-exit_point D3-loop_b D5-loop_a 
-D1-exit_point D2--loop_b-exit_point D4-loop_b D6-loop_a
-D1-goal D5-loop_b D2-exit_point 
-D2-goal D6-loop_b D3-exit_point 
-D3-goal D4-exit_point 
-D4-goal D5-exit_point 
-D5-goal D6-exit_point 
-D6-goal
+if ()
+
+  nna nnr ett       if (and) or (and)       if and ( or )
+    0   0   0
+    0   0   1
+    0   1   0
+    0   1   1
+    1   0   0
+    1   0   1
+    1   1   0
+    1   1   1

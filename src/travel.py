@@ -124,29 +124,26 @@ def try_to_move(d: Drone, nodes: dict[int, Node],
     # change the current node, occupy it and free the edge traversed.
     if d.in_transit:
         if not next_node_av:
-            # print(f"curr {d.curr_node} prev {d.prev_node} next {d.next_node}")
             raise MovementError(f"{d} has been stuck in transit")
         d.move_to_next_node()
-        # nodes[d.prev_node].curr_drones -= 1
         nodes[d.curr_node].curr_drones += 1
-        # edges[d.prev_edge].occupancy -= 1
         d.in_transit = False
         moved = True
     else:
         edge_to_travel = find_edge_to_travel(edges, d.curr_node, d.next_node)
         edge_to_travel_av = is_edge_traversable(edges, edge_to_travel)
         next_node_restricted = nodes[d.next_node].zone.value == 'restricted'
+        # If the next node and the edge to travel are free,
+        # or if the next node is restriced and the edge to travel has room,
         if (next_node_av and edge_to_travel_av) or (next_node_restricted
                                                     and edge_to_travel_av):
-            # If there is a previous edge or node, leave it.
-            #if d.prev_edge != -1:
-            #    edges[d.prev_edge].occupancy -= 1
-            # Enter the new edge, and set it as the previous edge.
+            # Occupy the new edge, and set it as the previous edge.
             edges[edge_to_travel].occupancy += 1
             d.prev_edge = edge_to_travel
             if next_node_restricted:
                 # If the next node is a resctricted one,
-                # set current node to -1 and the drone to in transit.
+                # set current node to -1, leave the previous node,
+                # and mark the drone as in transit.
                 d.prev_node = d.curr_node
                 d.curr_node = -1
                 nodes[d.prev_node].curr_drones -= 1
@@ -160,7 +157,7 @@ def try_to_move(d: Drone, nodes: dict[int, Node],
             moved = True
     # If the drone has sucessfully moved, return True
     if moved:
-        # If the drone is not in transit, leave the previous edge.
+        # If the drone is not in transit, leave the occupied edge.
         if not d.in_transit:
             edges[d.prev_edge].occupancy -= 1
         return True
