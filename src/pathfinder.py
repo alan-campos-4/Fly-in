@@ -96,6 +96,7 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
 def get_adjacency_list(edges: dict[int, Edge], size: int,
                        zone_values: list[str]) -> list[set[int]]:
     """Return the adjacency list based on the nodes and edges of the graph.
+    The nodes marked as 'blocked' are ignored.
 
     Args:
         edges:          the graph's edges.
@@ -136,12 +137,17 @@ def check_edge_remove(adj_list: list[set[int]],
         a set containing edges, as tuples of two integers, that can be removed.
     """
     removable = set()
+    # For every node represented in the adjacency list
     for i in range(size):
         neighbors = adj_list[i]
+        # if it is a regular node with more than 2 neighbors,
+        # or it is the start or end node and has more than 3 neighbors,
         if (((i == start or i == end) and len(neighbors) > 1)
                 or len(neighbors) > 2):
+            # and the neighbor has more than one edge,
             for n in neighbors:
                 if len(adj_list[n]) > 1:
+                    # then the edge is considered removable.
                     removable.add((i, n))
     return removable
 

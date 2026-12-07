@@ -14,18 +14,17 @@ class ParserError(Exception):
     """
     filename: str
     linenum: int
-    message: str
 
     def __init__(self, filepath: str, ln: int, msg: str) -> None:
         """Create the ParserError, store the filename."""
-        f = filepath
-        if '/' in f:
-            f = f.split('/')[-1]
-        self.filename = f
+        if '/' in filepath:
+            self.filename = filepath.split('/')[-1]
+        else:
+            self.filename = filepath
         self.linenum = ln
         self.message = msg
 
-    def get_message(self) -> str:
+    def __str__(self) -> str:
         """Return the full message to display when an error is produced."""
         endstr = (f"An error was found in file '{self.filename}' ")
         if self.linenum == -1:
@@ -37,11 +36,8 @@ class ParserError(Exception):
 
 
 class ParserMessage(Exception):
-    """Stores a message so it can later be retrieved by a ParserError.
-
-    When called with by_key(), it will try to get an error message
-    from the json file, and may also receive an extra value which will
-    be inserted into the selected message.
+    """A custom exception that retrieves an clear error message, either from
+    an external file or Error type.
 
     Variables:
         message:    The message that will be displayed for a given error.
@@ -53,16 +49,33 @@ class ParserMessage(Exception):
 
     @classmethod
     def by_key(self, key: str, add: str | None = None) -> "ParserMessage":
-        """Load the json file containing the error messages, try to find
-        one with the key, and save it in a ParserMesage instance.
+        """Find the error message inside the json file corresponding
+        to the given identifier.
+        A string can be added to the message for clarification.
+
+        Args:
+            key:    the key used to identify the message in the dictionary.
+            add:    the string to place inside the message.
+
+        Returns:
+            a ParserMessage instance with the retrieved message, or a specific
+                message if an error is found.
         """
         cwd = os.getcwd()
-        with open(cwd + '/data/messages.json', 'r') as f:
-            doc = json.load(f)
-            msg: str = doc[key]
-            if "{}" in msg and add is not None:
-                msg = msg.replace("{}", add)
-            return ParserMessage(msg)
+        try:
+            with open(cwd + '/data/messages.json', 'r') as f:
+                doc = json.load(f)
+                msg: str = doc[key]
+                if "{}" in msg:
+                    if add is not None:
+                        msg = msg.replace("{}", add)
+                    else:
+                        msg = f"Error message {key} requires a parameter"
+        except KeyError as e:
+            msg = "No error message found with this key: " + str(e)
+        except OSError as e:
+            msg = str(e).split(']')[1].strip()
+        return ParserMessage(msg)
 
     @classmethod
     def process_error(self, exc: ValidationError) -> "ParserMessage":
@@ -101,7 +114,7 @@ class StageException(Exception):
         self.message = message
         self.stage = stage
 
-    def get_message(self) -> str:
+    def __str__(self) -> str:
         """Return a valid string output"""
         return f"An error occured during {self.stage}:\n    {self.message}."
 

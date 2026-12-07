@@ -180,7 +180,7 @@ def get_paths_id(g: Graph, paths: list[tuple[int, ...]],
     return paths_id
 
 
-def travel(g: Graph, verbose: bool, show: bool, multipath: bool
+def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
            ) -> tuple[int, int, int]:
     """Make the drones travel through the Graph following their assigned paths.
 
@@ -194,7 +194,7 @@ def travel(g: Graph, verbose: bool, show: bool, multipath: bool
     Args:
         g:          the Graph object.
         verbose:    if True, display each drone's path.
-        show:       if True, display all the drones that move each turn.
+        hide:       if True, not display all the drones that move each turn.
         multipath:  if True, distribute drones across paths.
 
     Returns:
@@ -233,7 +233,7 @@ def travel(g: Graph, verbose: bool, show: bool, multipath: bool
                 moved.append(d)
                 moved_total += 1
         if moved:
-            if show:
+            if not hide:
                 display_drones(moved, node_names)
         else:
             no_moves_count += 1
@@ -242,5 +242,6 @@ def travel(g: Graph, verbose: bool, show: bool, multipath: bool
         if all_finished(drones):
             break
         t += 1
+    # Set the end node as empty, after all drones have finished.
     nodes[g.end].curr_drones = 0
     return t, moved_total, no_moves_count

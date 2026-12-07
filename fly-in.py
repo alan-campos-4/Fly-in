@@ -17,22 +17,19 @@ def arguments() -> argparse.Namespace:
     - verbose:      display more information and the time taken
                         between operations.
     - multipath:    distribute the drones across paths, True by default.
-    - show_drones:  display the movement of drones each turn, True by default.
+    - hide_drones:  hide the movement of drones each turn.
     - compare:      compare a map file with multipath True and False.
     - visual:       display the graph.
     """
     parser = argparse.ArgumentParser()
     command_group = parser.add_mutually_exclusive_group()
-    command_group.add_argument("-m", "--map_file", nargs='?', type=int)
-    command_group.add_argument("-a", "--all",
-                               action=argparse.BooleanOptionalAction)
-    parser.add_argument("--multipath", action=argparse.BooleanOptionalAction,
-                        default=True)
-    parser.add_argument("--show_drones", action=argparse.BooleanOptionalAction,
-                        default=True)
-    parser.add_argument("-v", "--verbose", action=argparse.BooleanOptionalAction)
-    parser.add_argument("--compare", action=argparse.BooleanOptionalAction)
-    parser.add_argument("--visual", action=argparse.BooleanOptionalAction)
+    command_group.add_argument("-m", "--map-file", nargs='?')
+    command_group.add_argument("-a", "--all", action='store_true')
+    parser.add_argument("--multipath", action='store_false')
+    parser.add_argument("--hide-drones", action='store_true')
+    parser.add_argument("-v", "--verbose", action='store_true')
+    parser.add_argument("-c", "--compare", action='store_true')
+    parser.add_argument("--visual", action='store_true')
     return parser.parse_args()
 
 
@@ -53,33 +50,35 @@ def get_options() -> dict[int, str]:
     }
 
 
-def option_menu(options: dict[int, str], map_file: int) -> str | None:
+def option_menu(options: dict[int, str], map_file: str) -> str | None:
     """Return the selected map file. If not received by parameter,
     display all possibles files in the output.
 
     Args:
         options:    all the available map files.
-        map_file:   the map file argument.
+        map_file:   the map_file command line argument.
 
     Returns:
         the name of the selected file, or None.
     """
-    opt: int
-    try:
-        if map_file:
+    opt: int = -1
+    if map_file:
+        try:
             opt = int(map_file)
-        else:
-            for key, name in options.items():
-                print(f" {key} - {name}")
-            opt_str: str = input("Select an option: ")
-            opt = int(opt_str)
-    except ValueError:
-        print("Invalid input.")
+        except ValueError:
+            return map_file
     else:
-        if opt in options:
-            return options[opt]
-        else:
-            print("Option not available.")
+        for key, name in options.items():
+            print(f" {key} - {name}")
+        opt_str: str = input("Select an option: ")
+        try:
+            opt = int(opt_str)
+        except ValueError:
+            pass
+    if opt in options:
+        return options[opt]
+    else:
+        print("Option not available.")
     return None
 
 
@@ -93,16 +92,16 @@ def time_passed(msg: str, prev_time: float) -> float:
 def main(args: argparse.Namespace, map_file: str) -> None:
     """The main function. Runs the program for a given file."""
 
-    def drone_movement(g: Graph, verbose: bool, show: bool, mp: bool) -> None:
+    def drone_movement(g: Graph, verbose: bool, hide: bool, mp: bool) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
             g:          the Graph object.
             verbose:    the verbose flag.
-            show:       the show_drones flag.
+            hide:       the hide_drones flag.
             mp:         the multipath flag.
         """
-        turns, total, miss = travel(g, verbose, show, mp)
+        turns, total, miss = travel(g, verbose, hide, mp)
         if verbose:
             print(f"Total turns: {turns}")
             print(f"Average moves per turn: {(total / turns):.4f}")
@@ -125,22 +124,20 @@ def main(args: argparse.Namespace, map_file: str) -> None:
             g.print_paths()
         if args.compare:
             print("Single path:")
-            drone_movement(g, verbose, args.show_drones, False)
+            drone_movement(g, verbose, args.hide_drones, False)
             print("Multiple paths:")
-            drone_movement(g, verbose, args.show_drones, True)
+            drone_movement(g, verbose, args.hide_drones, True)
         else:
-            drone_movement(g, verbose, args.show_drones, args.multipath)
+            drone_movement(g, verbose, args.hide_drones, args.multipath)
         if verbose:
             curr_time = time_passed("Movement", curr_time)
             print()
         if args.visual:
             g.visualize()
     except (ParserError, StageException) as e:
-        print(e.get_message())
+        print(e)
     except OSError as e:
-        msg = str(e).split(':')[0]
-        if ']' in msg:
-            msg = msg.split(']')[1].strip()
+        msg = str(e).split(']')[1].strip()
         print(f"An error occured: {msg}.")
 
 
@@ -149,13 +146,13 @@ if __name__ == "__main__":
     args = arguments()
     try:
         if args.all:
-            for index, mapfile in options.items():
-                main(args, mapfile)
+            for map_file in options.values():
+                main(args, map_file)
                 print()
         else:
-            map_file = option_menu(options, args.map_file)
-            if map_file:
-                main(args, map_file)
+            mapfile_opt = option_menu(options, args.map_file)
+            if mapfile_opt:
+                main(args, mapfile_opt)
     except KeyboardInterrupt:
         print("\nProgram interrupted.")
     except Exception:

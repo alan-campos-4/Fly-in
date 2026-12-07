@@ -110,7 +110,7 @@ All errors found during file parsing will be handled by a *ParserError* and *Par
 
 **ParserError**
 
-| Variable | Type | Description |
+| Attribute | Type | Description |
 |---|---|---|
 | filename | str | the name of the file in which the error is found. |
 | linenum  | str | the number of the line where the error is found. |
@@ -118,10 +118,10 @@ All errors found during file parsing will be handled by a *ParserError* and *Par
 
 **ParserMessage**
 
-| Variable | Type | Description |
-|---|---|---|
+|  |  |  |
+|--|--|--|
 | message | str | the message that will be displayed for a given error. |
-| by_key()        | def | Load the json file containing the error messages, try to find one with the key, and save it in a ParserMesage instance. |
+| by_key()        | def | Load the json file containing the error messages, try to find one with the key, and store it. |
 | process_error() | def | Retrieve the error message of a Pydantic ValidationError and display it more clearly. |
 
 For example, the line:
@@ -188,15 +188,17 @@ make run
 
 The command has the following flags:
 
-    -m, --map_file N    Select a specific map file (1,9).
-    -a, --all           Run the program with all the map files.
+    -m, --map-file M    Select a specific map file,
+                            int for available files, or str for a new one.
+    -a, --all           Run the program with all available map files.
     -v, --verbose       Show the verbose output.
 
 Examples
 ```bash
-make run ARGS="--map_file 0"
-make run ARGS="--map_file=5 --verbose"
+make run ARGS="--map-file 0"
+make run ARGS="--map-file=5 --verbose"
 make run ARGS="-v --all"
+make run ARGS="-m easy/01_linear_path.txt"
 ```
 
 #### Verbose output
