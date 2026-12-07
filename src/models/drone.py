@@ -54,9 +54,12 @@ class Drone(BaseModel):
         # During transit, curr_node is set to -1, so prev_node is not updated.
         if not self.in_transit:
             self.prev_node = self.curr_node
+        # Move to the next node.
         self.curr_node = self.next_node
+        # If the node arrived is the end, mark as delivered.
         if self.curr_node == self.path[-1]:
             self.delivered = True
+        # Set the next node in the path, or -1 if it has reached the end.
         if self.pos + 1 >= len(self.path):
             self.next_node = -1
         else:

@@ -17,10 +17,10 @@
 2. [Intructions](#instructions)
     - [Commands](#commands)
     - [Map Files](#map-files)
-    - [Benchmarks](#benchmarks)
 3. [Algorithms](#algorithms)
     - [Pathinding Algorithm](#pathfinding-algorithm)
     - [Movement Algorithm](#movement-algorithm)
+    - [Benchmarks](#benchmarks)
 4. [Example](#example-program)
 5. [Resources](#resources)
 
@@ -241,47 +241,6 @@ If you do not enter a map file with the flag, you will be prompted to select one
 Select an option: 
 ```
 
-### Benchmarks
-
-<table>
-    <tr>
-        </td><td rowspan=2>Difficulty</td><td rowspan=2>Map name</td><td rowspan=2>Shortest path (nodes)</td><td>Best result (turns)</td><td>Best result (turns)</td>
-    </tr>
-    <tr>
-        <td>Single path</td><td>Multiple paths</td>
-    </tr>
-    <tr>
-        <td rowspan=3>easy</td><td>01_linear_path.txt</td><td>4</td><td>4</td><td>4</td>
-    </tr>
-    <tr>
-        <td>02_simple_fork.txt</td><td>4</td><td>6</td><td>5</td>
-    </tr>
-    <tr>
-        <td>03_basic_capacity.txt</td><td>4</td><td>4</td><td>4</td>
-    </tr>
-    <tr>
-        <td rowspan=3>medium</td><td>01_dead_end_trap.txt</td><td>5</td><td>8</td><td>8</td>
-    </tr>
-    <tr>
-        <td>02_circular_loop.txt</td><td>5</td><td>15</td><td>15</td>
-    </tr>
-    <tr>
-        <td>03_priority_puzzle.txt</td><td>5</td><td>8</td><td>7</td>
-    </tr>
-    <tr>
-        <td rowspan=3>hard</td><td>01_maze_nightmare.txt</td><td>7</td><td>13</td><td>14</td>
-    </tr>
-    <tr>
-        <td>02_capacity_hell.txt</td><td>6</td><td>16</td><td>13</td>
-    </tr>
-    <tr>
-        <td>03_ultimate_challenge.txt</td><td>13</td><td>26</td><td>32</td>
-    </tr>
-    <tr>
-        <td>challenger</td><td>01_the_impossible_dream.txt</td><td>16</td><td>91</td><td>90</td>
-    </tr>
-</table>
-
 
 
 
@@ -371,13 +330,69 @@ From then on until the simulation ends, every turn, every drone will follow thes
 6. The drone is marked as 'moved'.
 7. If it has now reached the end, free up space in the previous edge.
 
+### Benchmarks
+
+<table>
+    <tr>
+        <td>Difficulty</td>
+        <td>Map name</td>
+        <td>Optimal number of turns<br>(25% range)</td>
+        <td>Best result<br>(single path)</td>
+        <td>Best result<br>(multipath)</td>
+    </tr>
+    <tr>
+        <td rowspan=3>easy</td>
+        <td>01_linear_path.txt</td>
+        <td>4 (5)</td><td>4</td><td>4</td>
+    </tr>
+    <tr>
+        <td>02_simple_fork.txt</td>
+        <td>4 (5)</td><td>6</td><td>5</td>
+    </tr>
+    <tr>
+        <td>03_basic_capacity.txt</td>
+        <td>4 (5)</td><td>4</td><td>4</td>
+    </tr>
+    <tr>
+        <td rowspan=3>medium</td>
+        <td>01_dead_end_trap.txt</td>
+        <td>8 (10)</td><td>8</td><td>8</td>
+    </tr>
+    <tr>
+        <td>02_circular_loop.txt</td>
+        <td>10 (12) ...</td><td>15</td><td>15</td>
+    </tr>
+    <tr>
+        <td>03_priority_puzzle.txt</td>
+        <td>6 (7)</td><td>8</td><td>7</td>
+    </tr>
+    <tr>
+        <td rowspan=3>hard</td>
+        <td>01_maze_nightmare.txt</td>
+        <td>13 (16)</td><td>13</td><td>14</td>
+    </tr>
+    <tr>
+        <td>02_capacity_hell.txt</td>
+        <td>16 (20)</td><td>16</td><td>13</td>
+    </tr>
+    <tr>
+        <td>03_ultimate_challenge.txt</td>
+        <td>26 (32)</td><td>26</td><td>32</td>
+    </tr>
+    <tr>
+        <td>challenger</td>
+        <td>01_the_impossible_dream.txt</td>
+        <td>43 (54)</td><td>91</td><td>90</td>
+    </tr>
+</table>
+
 
 
 
 
 ## Example Program
 
-For this example will run the program with the file **priority_puzzle.txt**, found on the `maps/medium/` directory, which visually represented at the top of this README.md. Here are its contents:
+For this example will run the program with the file **03_priority_puzzle.txt**, found on the `maps/medium/` directory, which visually represented at the top of this README.md. Here are its contents:
 
 ```txt
 nb_drones: 5
@@ -514,3 +529,15 @@ Movement done in 0.000407 seconds
 #### IA
 
 The AI chatbot Claude was used to resolve incedental problems and unexpected results. No code was provided.
+
+
+D1-loop_a D2-loop_a 
+D1-loop_b D2-loop_b D3-loop_a D4-loop_a 
+D1--loop_b-exit_point D3-loop_b D5-loop_a 
+D1-exit_point D2--loop_b-exit_point D4-loop_b D6-loop_a
+D1-goal D5-loop_b D2-exit_point 
+D2-goal D6-loop_b D3-exit_point 
+D3-goal D4-exit_point 
+D4-goal D5-exit_point 
+D5-goal D6-exit_point 
+D6-goal
