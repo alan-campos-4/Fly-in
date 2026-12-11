@@ -191,9 +191,10 @@ def display_drones(term: Terminal, drones: list[Drone], names: list[str],
             the name string with its corresponding color applied, or
                 the name alone, if the node has no color.
         """
-        if colors[node] == "":
+        try:
+            return getattr(term, colors[node])(names[node])
+        except Exception:
             return names[node]
-        return getattr(term, colors[node])(names[node])
 
     for d in drones:
         print(f"{d}-", end='')
@@ -251,7 +252,8 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
             print(f"{drones[i]} will follow path {dp[i]}")
         print()
 
-    term = Terminal()
+    if not hide:
+        term = Terminal()
     t: int = 1
     moved_total: int = 0
     no_moves_count: int = 0

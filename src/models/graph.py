@@ -83,6 +83,17 @@ class Graph(BaseModel):
             print(f"{self.paths[i]}  "
                   f"Cost: {self.costs[i]}  Space: {self.spaces[i]}")
 
+    def clean_paths(self) -> None:
+        """..."""
+        base_len = len(self.paths[0])
+        base_cost = self.costs[0]
+        num = self.n_paths - 1
+        for i in range(num, 1, -1):
+            if (self.costs[i] > base_cost + 2 or
+                    len(self.paths[i]) > base_len + 2):
+                self.paths.pop(i)
+                self.n_paths -= 1
+
     # ====================
     # REMOVE
     # ====================

@@ -84,11 +84,13 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
     path = []
     current_node = end
     path.append(end)
-    while parent[current_node] != -1:
+    i = 1
+    while parent[current_node] != -1 and i < size + 1:
         path.append(parent[current_node])
         current_node = parent[current_node]
+        i += 1
     path.reverse()
-    return tuple(path), len(path)
+    return tuple(path), i
 
 
 def get_adjacency_list(edges: dict[int, Edge], size: int,
@@ -144,7 +146,7 @@ def check_edge_remove(adj_list: list[set[int]], zone_values: list[str],
                 or len(neighbors) > 2):
             # and the neighbor has more than one edge,
             for n in neighbors:
-                if len(adj_list[n]) > 1 and zone_values[n] != 'priority':
+                if len(adj_list[n]) > 1:
                     # then the edge is considered removable.
                     removable.add((i, n))
     return removable
@@ -189,7 +191,7 @@ def find_paths(g: Graph, verbose: bool) -> None:
         try:
             new_path, npl = shortest_distance(adj_list, zone_values,
                                               start, end, size, False)
-            if new_path not in g.paths:
+            if new_path not in g.paths and npl <= size:
                 g.add_path(new_path, npl)
         except PathFindingError:
             pass
@@ -201,3 +203,4 @@ def find_paths(g: Graph, verbose: bool) -> None:
         # If there are no more edges, the loop ends.
         removable_edges.remove((node_a, node_b))
     g.sort_paths()
+    g.clean_paths()

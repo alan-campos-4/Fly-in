@@ -25,7 +25,7 @@ def arguments() -> argparse.Namespace:
     map_group = parser.add_mutually_exclusive_group()
     map_group.add_argument("-m", "--map-file", nargs='?')
     map_group.add_argument("-a", "--all", action='store_true')
-    parser.add_argument("--node-numbers", action='store_true')
+    parser.add_argument("--show-paths", action='store_true')
     parser.add_argument("--multipath", action='store_false')
     parser.add_argument("--hide-drones", action='store_true')
     parser.add_argument("-v", "--verbose", action='store_true')
@@ -121,7 +121,9 @@ def main(args: argparse.Namespace, map_file: str) -> None:
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
         find_paths(g, verbose)
-        if verbose:
+        if args.show_paths:
+            g.print_paths()
+        elif verbose:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
         if args.compare:

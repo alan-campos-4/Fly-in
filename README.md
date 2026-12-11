@@ -414,12 +414,12 @@ The steps every drone takes during a turn.
     </tr>
     <tr>
         <td>03_ultimate_challenge.txt</td>
-        <td>26 (32)</td><td>26</td><td>30</td>
+        <td>26 (32)</td><td>26</td><td>27</td>
     </tr>
     <tr>
         <td>challenger</td>
         <td>01_the_impossible_dream.txt</td>
-        <td>43 (54)</td><td>43</td><td>90</td>
+        <td>43 (54)</td><td>43</td><td>44</td>
     </tr>
 </table>
 
@@ -543,8 +543,8 @@ Now that all the drones have their path, we can let them fly through the Graph.
 
 These drones, following their assigned path, will produce this output:
 ```
-D1-fast_junction D2-fast_junction D3--start-slow_path1 
-D1-fast_path D3-slow_path1 D4--start-slow_path1 D5-fast_junction 
+D1-fast_junction D2-fast_junction D3-start--slow_path1 
+D1-fast_path D3-slow_path1 D4-start--slow_path1 D5-fast_junction 
 D1-merge_point D2-fast_path D3-slow_path2 D4-slow_path1 
 D1-goal D2-merge_point D3-merge_point D4-slow_path2 D5-fast_path 
 D2-goal D3-goal D4-merge_point D5-merge_point 
@@ -566,8 +566,8 @@ D3 will follow path 1
 D4 will follow path 1
 D5 will follow path 0
 
-D1-fast_junction D2-fast_junction D3--start-slow_path1 
-D1-fast_path D3-slow_path1 D4--start-slow_path1 D5-fast_junction 
+D1-fast_junction D2-fast_junction D3-start--slow_path1 
+D1-fast_path D3-slow_path1 D4-start--slow_path1 D5-fast_junction 
 D1-merge_point D2-fast_path D3-slow_path2 D4-slow_path1 
 D1-goal D2-merge_point D3-merge_point D4-slow_path2 D5-fast_path 
 D2-goal D3-goal D4-merge_point D5-merge_point 
