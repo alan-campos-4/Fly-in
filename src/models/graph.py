@@ -75,7 +75,8 @@ class Graph(BaseModel):
         """Display the paths in the output."""
         print("Paths: ")
         for i in range(self.n_paths):
-            print(f"{self.paths[i]}  [{self.costs[i]} | {self.spaces[i]}]")
+            print(f"{self.paths[i]}  "
+                  f"Cost: {self.costs[i]}  Space: {self.spaces[i]}")
 
     # ====================
     # REMOVE

@@ -147,6 +147,7 @@ if __name__ == "__main__":
     try:
         if args.all:
             for map_file in options.values():
+                print(f"====== Map {map_file} ======")
                 main(args, map_file)
                 print()
         else:

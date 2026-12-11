@@ -164,15 +164,17 @@ def try_to_move(d: Drone, nodes: dict[int, Node],
     return False
 
 
-def display_drones(drones: list[Drone], node_names: list[str]) -> None:
-    """Print the drones and the name their current node."""
-    for d in drones:
-        if d.curr_node != -1:
-            print(f"{d}-{node_names[d.curr_node]} ", end='')
-        else:
-            print(f"{d}--{node_names[d.prev_node]}"
-                  f"-{node_names[d.next_node]} ", end='')
-    print()
+def display_drones(drones: list[Drone], nodes: list[str]) -> None:
+    """Print the drones that moved with the name their current node.
+    If the node is located in an edge, print its previous and next nodes.
+
+    Args:
+        drones: the drones that moved this turn.
+        nodes:  the names of each node in the Graph.
+    """
+    print(' '.join([f"{d}-{nodes[d.curr_node]}" if d.curr_node != -1
+                    else f"{d}--{nodes[d.prev_node]}-{nodes[d.next_node]}"
+                    for d in drones]))
 
 
 def travel(g: Graph, verbose: bool, hide: bool, multipath: bool

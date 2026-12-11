@@ -295,14 +295,15 @@ From then on until the simulation ends, every turn, every drone will follow thes
 2. Check if the edge to traverse has enough space for it.
 3. If one of the checks fails, the drones does not move.
 4. If both checks are true, then it is able to move.
-5. Occupy the edge to traverse. If this is not the start, free up space in the previous edge.
+5. Occupy the edge to traverse, and store it as the 'previous' one.
 6. Update the drone's variables.
     - the previous node is now the current one.
     - the current node is now the next node.
     - the next node is the following one from the path.
+    - if the new current node is the end node, mark the drone as 'delivered'.
 7. Decrease the occupancy of the previous node and increase the current one's.
 8. The drone is marked as 'moved'.
-9. If it has now reached the end, free up space in the previous edge.
+9. Free up space in the previous edge.
 
 **Move to a restricted node**
 
@@ -311,7 +312,7 @@ From then on until the simulation ends, every turn, every drone will follow thes
 2. Check if the edge to traverse has enough space for it.
 3. If one of the checks fails, the drone does not move.
 3. If both checks are true, then it is able to move.
-5. Occupy the edge to traverse. If this is not the start, free up space in the previous edge.
+5. Occupy the edge to traverse, and store it as the 'previous' one.
 6. Update the drone's variables.
     - the previous node is now the current one.
     - the current node is -1.
@@ -320,15 +321,16 @@ From then on until the simulation ends, every turn, every drone will follow thes
 
 2nd turn
 9. Check if the next node has enough space for it.
-10. If it is not available, the drone does not move.
-11. If it is, update the drone's variables.
+10. If there is not space, the drone get stuck in transit and an exception is raised.
+11. If there is, update the drone's variables.
     - the previous node is now the current one.
     - the current node is now the next node.
     - the next node is the following one from the path.
+    - if the new current node is the end node, mark the drone as 'delivered'.
 4. Decrease the occupancy of the previous node and increase the current one's.
 5. The drone is no longer in transit.
 6. The drone is marked as 'moved'.
-7. If it has now reached the end, free up space in the previous edge.
+7. Free up space in the previous edge.
 
 ### Benchmarks
 
@@ -360,7 +362,7 @@ From then on until the simulation ends, every turn, every drone will follow thes
     </tr>
     <tr>
         <td>02_circular_loop.txt</td>
-        <td>10 (12) ...</td><td>10</td><td>10</td>
+        <td>10 (12)</td><td>10</td><td>10</td>
     </tr>
     <tr>
         <td>03_priority_puzzle.txt</td>
@@ -377,12 +379,12 @@ From then on until the simulation ends, every turn, every drone will follow thes
     </tr>
     <tr>
         <td>03_ultimate_challenge.txt</td>
-        <td>26 (32)</td><td>26</td><td>32</td>
+        <td>26 (32)</td><td>26</td><td>30</td>
     </tr>
     <tr>
         <td>challenger</td>
         <td>01_the_impossible_dream.txt</td>
-        <td>43 (54)</td><td>91</td><td>90</td>
+        <td>43 (54)</td><td>43</td><td>90</td>
     </tr>
 </table>
 
@@ -466,43 +468,44 @@ Since D5 is left after the first loop, it will be assigned to the first path.
 | 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
 | 1 | (0, 1, 2, 5, 6) | D3, D4     |
 
-Now that all the drones have their path, we can let them fly through the Graph. These drone, following their assigned path, will produce this output:
+Now that all the drones have their path, we can let them fly through the Graph.
+
+The drones will fly through the Graph in turns. Every turn, all drones will try to move to their assigned 'next node', and if they can successfuly move, they will be displayed in the output alongside the name of their new current position in the Graph.
+These drones, following their assigned path, will produce this output:
 ```
-D1-fast_junction D3--start-slow_path1 
-D1-fast_path D2-fast_junction D3-slow_path1 
-D1-merge_point D2-fast_path D3-slow_path2 D4--start-slow_path1 D5-fast_junction 
-D1-goal D2-merge_point D3-merge_point D4-slow_path1 D5-fast_path 
-D2-goal D3-goal D4-slow_path2 D5-merge_point 
-D4-merge_point D5-goal 
-D4-goal 
-7 turns
+D1-fast_junction D2-fast_junction D3--start-slow_path1 
+D1-fast_path D3-slow_path1 D4--start-slow_path1 D5-fast_junction 
+D1-merge_point D2-fast_path D3-slow_path2 D4-slow_path1 
+D1-goal D2-merge_point D3-merge_point D4-slow_path2 D5-fast_path 
+D2-goal D3-goal D4-merge_point D5-merge_point 
+D4-goal D5-goal 
+6 turns
 ```
 
-If we run the same map file with the verbose flag enabled, we will see this result:
+If we run the same map file with the verbose flag enabled, we will see the same movement result, with added information; such as the paths found and which drones they were assigned to. 
 ```
 Map file: ./maps/medium/03_priority_puzzle.txt
-Graph creation done in 0.000278 seconds
-Path finding done in 0.000126 seconds
-Paths: 
-(0, 3, 4, 5, 6)  [5 | 3]
-(0, 1, 2, 5, 6)  [6 | 3]
+Graph creation done in 0.000359 seconds
+Path finding done in 0.000129 seconds
+Paths:
+(0, 3, 4, 5, 6)  Cost: 5  Space: 3
+(0, 1, 2, 5, 6)  Cost: 6  Space: 3
 D1 will follow path 0
 D2 will follow path 0
 D3 will follow path 1
 D4 will follow path 1
 D5 will follow path 0
 
-D1-fast_junction D3--start-slow_path1 
-D1-fast_path D2-fast_junction D3-slow_path1 
-D1-merge_point D2-fast_path D3-slow_path2 D4--start-slow_path1 D5-fast_junction 
-D1-goal D2-merge_point D3-merge_point D4-slow_path1 D5-fast_path 
-D2-goal D3-goal D4-slow_path2 D5-merge_point 
-D4-merge_point D5-goal 
-D4-goal 
-Total turns: 7
-Average moves per turn: 3.1429
+D1-fast_junction D2-fast_junction D3--start-slow_path1 
+D1-fast_path D3-slow_path1 D4--start-slow_path1 D5-fast_junction 
+D1-merge_point D2-fast_path D3-slow_path2 D4-slow_path1 
+D1-goal D2-merge_point D3-merge_point D4-slow_path2 D5-fast_path 
+D2-goal D3-goal D4-merge_point D5-merge_point 
+D4-goal D5-goal 
+Total turns: 6
+Average moves per turn: 3.6667
 Turns with no movement: 0
-Movement done in 0.000407 seconds
+Movement done in 0.000411 seconds
 ```
 
 
@@ -529,18 +532,3 @@ Movement done in 0.000407 seconds
 #### IA
 
 The AI chatbot Claude was used to resolve incedental problems and unexpected results. No code was provided.
-
-if (next_node_av and edge_to_travel_av) or (next_node_restricted
-                                                    and edge_to_travel_av):
-
-if ()
-
-  nna nnr ett       if (and) or (and)       if and ( or )
-    0   0   0
-    0   0   1
-    0   1   0
-    0   1   1
-    1   0   0
-    1   0   1
-    1   1   0
-    1   1   1

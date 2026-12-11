@@ -50,3 +50,4 @@ build:
 
 fclean:
 	@rm -rf .venv/
+	@echo $(RED)"Environment cleared."$(END)

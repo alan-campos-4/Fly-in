@@ -22,7 +22,7 @@ def bfs(adj_list: list[set[int]], zone_values: list[str],
     parent = [-1] * size
     dist = [1e9] * size
     dist[start] = 0
-    q: Deque = deque()
+    q: Deque[int] = deque()
     q.append(start)
     # Iterate till the queue is not empty
     while q:
