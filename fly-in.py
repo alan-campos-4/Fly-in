@@ -22,9 +22,10 @@ def arguments() -> argparse.Namespace:
     - visual:       display the graph.
     """
     parser = argparse.ArgumentParser()
-    command_group = parser.add_mutually_exclusive_group()
-    command_group.add_argument("-m", "--map-file", nargs='?')
-    command_group.add_argument("-a", "--all", action='store_true')
+    map_group = parser.add_mutually_exclusive_group()
+    map_group.add_argument("-m", "--map-file", nargs='?')
+    map_group.add_argument("-a", "--all", action='store_true')
+    parser.add_argument("--node-numbers", action='store_true')
     parser.add_argument("--multipath", action='store_false')
     parser.add_argument("--hide-drones", action='store_true')
     parser.add_argument("-v", "--verbose", action='store_true')
@@ -92,7 +93,8 @@ def time_passed(msg: str, prev_time: float) -> float:
 def main(args: argparse.Namespace, map_file: str) -> None:
     """The main function. Runs the program for a given file."""
 
-    def drone_movement(g: Graph, verbose: bool, hide: bool, mp: bool) -> None:
+    def drone_movement(g: Graph, verbose: bool, hide: bool,
+                       mp: bool) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
@@ -118,7 +120,7 @@ def main(args: argparse.Namespace, map_file: str) -> None:
         g: Graph = get_data_from_file(filename)
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
-        find_paths(g)
+        find_paths(g, verbose)
         if verbose:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
@@ -131,7 +133,6 @@ def main(args: argparse.Namespace, map_file: str) -> None:
             drone_movement(g, verbose, args.hide_drones, args.multipath)
         if verbose:
             curr_time = time_passed("Movement", curr_time)
-            print()
         if args.visual:
             g.visualize()
     except (ParserError, StageException) as e:

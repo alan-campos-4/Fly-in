@@ -1,3 +1,5 @@
+from blessed import Terminal
+from typing import Any
 from .models import Graph, Node, Edge, Drone
 from .errors import MovementError
 
@@ -47,13 +49,15 @@ def get_paths_id(g: Graph, n_paths: int, n_drones: int) -> list[int]:
                 p_i = 0
         # If after the first assignment loop there are drones without paths,
         # repeat the loop without a limit.
+        p_i = 0
         for d_i in [i for i in range(n_drones) if paths_id[i] == -1]:
+            if assigned[p_i] >= spaces[p_i]:
+                p_i += 1
             if p_i < n_paths:
                 paths_id[d_i] = p_i
                 assigned[p_i] += 1
             else:
                 p_i = 0
-            p_i += 1
 
     paths_id = [-1] * n_drones
     if n_paths == 1:
@@ -164,17 +168,43 @@ def try_to_move(d: Drone, nodes: dict[int, Node],
     return False
 
 
-def display_drones(drones: list[Drone], nodes: list[str]) -> None:
-    """Print the drones that moved with the name their current node.
+def display_drones(term: Terminal, drones: list[Drone], names: list[str],
+                   colors: list[str]) -> None:
+    """Print the drones that moved in this turn with their current node.
     If the node is located in an edge, print its previous and next nodes.
 
     Args:
-        drones: the drones that moved this turn.
-        nodes:  the names of each node in the Graph.
+        term:       the Terminal object.
+        drones:     the drones that moved this turn.
+        names:      the names of each node in the Graph.
+        colors:     the colors of each node in the Graph.
     """
-    print(' '.join([f"{d}-{nodes[d.curr_node]}" if d.curr_node != -1
-                    else f"{d}--{nodes[d.prev_node]}-{nodes[d.next_node]}"
-                    for d in drones]))
+
+    def apply_color(term: Terminal, names: list[str], colors: list[str],
+                    node: int) -> Any:
+        """Apply the corresponding color to the name of a node.
+
+        Args:
+            node:   the index of the node to print with color.
+
+        Returns:
+            the name string with its corresponding color applied, or
+                the name alone, if the node has no color.
+        """
+        if colors[node] == "":
+            return names[node]
+        return getattr(term, colors[node])(names[node])
+
+    for d in drones:
+        print(f"{d}-", end='')
+        if d.curr_node != -1:
+            print(apply_color(term, names, colors, d.curr_node), end='')
+        else:
+            print(apply_color(term, names, colors, d.prev_node), end='')
+            print("--", end='')
+            print(apply_color(term, names, colors, d.next_node), end='')
+        print(" ", end='')
+    print()
 
 
 def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
@@ -205,6 +235,7 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
     edges = g.edges
     n_drones = g.nb_drones
     node_names = [n.name for n in nodes.values()]
+    node_colors = [n.color for n in nodes.values()]
 
     # Set the start node with all drones in it.
     nodes[g.start].curr_drones = n_drones
@@ -220,6 +251,7 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
             print(f"{drones[i]} will follow path {dp[i]}")
         print()
 
+    term = Terminal()
     t: int = 1
     moved_total: int = 0
     no_moves_count: int = 0
@@ -234,10 +266,8 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
                     delivered_count += 1
         if moved:
             if not hide:
-                display_drones(moved, node_names)
+                display_drones(term, moved, node_names, node_colors)
         else:
-            no_moves_count += 1
-        if no_moves_count > 4:
             raise MovementError("The drones are unable to move")
         if delivered_count == n_drones:
             break

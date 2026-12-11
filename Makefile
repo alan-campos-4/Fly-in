@@ -14,6 +14,7 @@ help:
 	@echo "  make debug .......... Execute the main script in debug mode"
 	@echo "  make clean .......... Delete the extra folders"
 	@echo "  make lint ........... Examine the project with flake and mypy"
+	@echo "  make build .......... Build the project"
 	@echo ""
 	@echo "  make fclean ......... Delete the virtual environment folder"
 
@@ -38,11 +39,11 @@ lint-strict:
 		--ignore-missing-imports --disallow-untyped-defs \
 		--check-untyped-defs
 
+DIRS := .mypy_cache __pycache__ fly_in.egg-info .pytest_cache build dist .coverage htmlcov
+
 clean:
+	@$(foreach var,$(DIRS), find . -path '*/$(var)*' -delete;)
 	@-find . -type f -name "*.pyc" -delete
-	@-find . -path '*/__pycache__*' -delete
-	@-find . -path '*/.mypy_cache*' -delete
-	@-rm -rf build/ dist/ .coverage htmlcov/ .pytest_cache/
 	@echo $(RED)"Directory cleared."$(END)
 
 build:

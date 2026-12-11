@@ -51,7 +51,8 @@ def bfs(adj_list: list[set[int]], zone_values: list[str],
 
 
 def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
-                      start: int, end: int, size: int) -> tuple[int, ...]:
+                      start: int, end: int, size: int, verbose: bool
+                      ) -> tuple[tuple[int, ...], int]:
     """Create a list of nodes indexes describing the shortest distance
     from start to the end nodes given.
 
@@ -63,20 +64,19 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
 
     Returns:
         all the nodes comprising the shortest path between the start
-            end nodes.
+            end nodes, and its length.
 
     Raises:
         PathFindingError:   if end node could not be reached.
     """
     parent, dist = bfs(adj_list, zone_values, start, size)
-    """
-    print(f"        ", end='')
-    print('  '.join([f"{a:02}" for a in nodes.keys()]))
-    print(f"Parent: ", end='')
-    print(', '.join([f"{a:02}" for a in parent]))
-    print(f"dist:   ", end='')
-    print(', '.join([f"{a:02}" for a in dist]))
-    """
+    if verbose:
+        print("        ", end='')
+        print('  '.join([f"{a:02}" for a in range(size)]))
+        print("Parent: ", end='')
+        print(', '.join([f"{a:02}" for a in parent]))
+        print("dist:   ", end='')
+        print(', '.join([f"{a:02}" for a in dist]))
     if dist[end] == 1e9:
         raise PathFindingError(
             "The start and end nodes could not be connected to each other"
@@ -84,13 +84,11 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
     path = []
     current_node = end
     path.append(end)
-    i = 0
-    while parent[current_node] != -1 and i < size:
+    while parent[current_node] != -1:
         path.append(parent[current_node])
         current_node = parent[current_node]
-        i += 1
     path.reverse()
-    return tuple(path)
+    return tuple(path), len(path)
 
 
 def get_adjacency_list(edges: dict[int, Edge], size: int,
@@ -118,9 +116,9 @@ def get_adjacency_list(edges: dict[int, Edge], size: int,
     return adl
 
 
-def check_edge_remove(adj_list: list[set[int]],
-                      start: int, end: int,
-                      size: int) -> set[tuple[int, int]]:
+def check_edge_remove(adj_list: list[set[int]], zone_values: list[str],
+                      start: int, end: int, size: int
+                      ) -> set[tuple[int, int]]:
     """Find any node in the adjancency list with removable edges.
 
     In order for a path to be made between any two nodes, there must be
@@ -146,13 +144,13 @@ def check_edge_remove(adj_list: list[set[int]],
                 or len(neighbors) > 2):
             # and the neighbor has more than one edge,
             for n in neighbors:
-                if len(adj_list[n]) > 1:
+                if len(adj_list[n]) > 1 and zone_values[n] != 'priority':
                     # then the edge is considered removable.
                     removable.add((i, n))
     return removable
 
 
-def find_paths(g: Graph) -> None:
+def find_paths(g: Graph, verbose: bool) -> None:
     """
     Find the shortest path between the start and end nodes. Then, it will try
     to find alternate paths. All the paths will be saved in the Graph.
@@ -171,10 +169,14 @@ def find_paths(g: Graph) -> None:
     end = g.end
     size = len(g.nodes)
     adj_list = get_adjacency_list(g.edges, size, zone_values)
-    path = shortest_distance(adj_list, zone_values, start, end, size)
-    g.add_path(path)
+    path, path_l = shortest_distance(adj_list, zone_values, start, end,
+                                     size, verbose)
+    g.add_path(path, path_l)
 
-    removable_edges = check_edge_remove(adj_list, start, end, size)
+    removable_edges = check_edge_remove(adj_list, zone_values, start, end,
+                                        size)
+    if verbose:
+        print(f"Removable: {removable_edges}")
     while removable_edges:
         # At the start of the loop, randomly select an edge as both
         # its nodes, and remove them from the adj_list.
@@ -185,10 +187,10 @@ def find_paths(g: Graph) -> None:
         # If the path is solvable and not redundant,
         # add it to the valid paths.
         try:
-            new_path = shortest_distance(adj_list, zone_values,
-                                         start, end, size)
-            if new_path not in g.paths and len(new_path) <= size:
-                g.add_path(new_path)
+            new_path, npl = shortest_distance(adj_list, zone_values,
+                                              start, end, size, False)
+            if new_path not in g.paths:
+                g.add_path(new_path, npl)
         except PathFindingError:
             pass
         # After checking if the new path is possible,

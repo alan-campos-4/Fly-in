@@ -47,20 +47,25 @@ class Graph(BaseModel):
         self.nodes[self.end].max_drones = self.nb_drones
         return self
 
-    def add_path(self, path: tuple[int, ...]) -> None:
+    def add_path(self, path: tuple[int, ...], path_len: int) -> None:
         """Adds the given path to the Graph's list, and assigns
         its costs and space."""
         cost = 0
-        space_total = 0
         for p in path:
             node = self.nodes[p]
-            space_total += node.max_drones
             if node.zone.value == 'restricted':
                 cost += 2
             else:
                 cost += 1
         self.costs.append(cost)
-        self.spaces.append(int(space_total / len(path)))
+        if path_len > 2:
+            space_total = 0
+            for p in path:
+                if p != self.start and p != self.end:
+                    space_total += node.max_drones
+            self.spaces.append(int(space_total / (path_len - 2)))
+        else:
+            self.spaces.append(self.nb_drones)
         self.paths.append(path)
         self.n_paths += 1
 

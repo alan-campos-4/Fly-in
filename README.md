@@ -253,7 +253,7 @@ The first step in creating a path between the start and end nodes is to use the 
 
 The algorithm then iterates through all the nodes and examines its neighbors, as it builds two arrays.
 
-- **parent**:   such that parent[i] is the parent of i, meaning it will be the previous node to i in the path. It will be used to obtain the path.
+- **parent**:   such that parent[i] is the parent of i, meaning it will be the previous node to i in the path, and the parent of start is -1. It will be used to obtain the path.
 - **dist**:     such that dist[i] is the distance of i to the start node. Due to the implementation of the algorithm, if dist[end] has not been set, it means the end node could not be reached through its neighbors, and a path is not possible.
 
 If a neighbor hasn't been found before, assign the current node as its parent, and mark it as being the distance of the current node + 1.
@@ -284,53 +284,88 @@ Firstly, every path is given a *limit*: an amount of drones that should be assig
 
 If after the first loop there are drones which have not been assigned a path, we repeat it without checking for the limit, and just giving each drone a different path.
 
+At initialization, all drones are given their assigned path. Their 'current node' is set as the start of their path, and their 'next node' is the one following it.
+
+#### Turn scheduling
+
+After the paths are selected, the drones will try to fly through the Graph in turns. Every turn will follow these actions:
+1. All drones, in order, will try to move to their next drone; changing the values of the node and edge lists accordingly.
+2. If a drone's movement is sucessful, they will be added to a list.
+3. Once all drones have tried to move, the drones in the list are represented in a new line in the output:
+    - Every drone will be represented alongside the name of their new current position in the Graph
+    - If the drone is located in an edge, it will be represented alongside the two nodes connected by that edge.
+3. If no single drone has moved this turn, an error is raised and the movement stops.
+3. If there are drones that have not been delivered yet, continue to the next turn. If they have all been delivered, the movement is complete.
+
 #### Movement action
 
-The movement starts after setting every drone's current node as the start. Every drone's current and next node is set at initialization.
-From then on until the simulation ends, every turn, every drone will follow these actions.
+The steps every drone takes during a turn.
 
-**For any two nodes**
+<table>
+    <thead><tr>
+        <td colspan="2"><b>Moving between any two nodes</b></td>
+    </tr></thead>
+    <tbody>
+    <tr>
+        <td>1 turn</td>
+        <td>
+        1. Check if the next node has enough space for it.<br>
+        2. Check if the edge to traverse has enough space for it.<br>
+        3. If one of the checks fails, the drones does not move.<br>
+        4. If both checks are true, then it is able to move.<br>
+        5. Occupy the edge to traverse, and store it as the 'previous' one.<br>
+        6. Update the drone's variables.<br>
+        &emsp;- the previous node is now the current one.<br>
+        &emsp;- the current node is now the next node.<br>
+        &emsp;- the next node is the following one from the path.<br>
+        &emsp;- if the new current node is the end node, mark the drone as 'delivered'.<br>
+        7. Decrease the occupancy of the previous node and increase the current one's.<br>
+        8. The drone is marked as 'moved'.<br>
+        9. Free up space in the previous edge.<br>
+        </td>
+    </tr>
+    </tbody>
+</table>
 
-1. Check if the next node has enough space for it.
-2. Check if the edge to traverse has enough space for it.
-3. If one of the checks fails, the drones does not move.
-4. If both checks are true, then it is able to move.
-5. Occupy the edge to traverse, and store it as the 'previous' one.
-6. Update the drone's variables.
-    - the previous node is now the current one.
-    - the current node is now the next node.
-    - the next node is the following one from the path.
-    - if the new current node is the end node, mark the drone as 'delivered'.
-7. Decrease the occupancy of the previous node and increase the current one's.
-8. The drone is marked as 'moved'.
-9. Free up space in the previous edge.
 
-**Move to a restricted node**
-
-1st turn
-1. Check if the next node has enough space for it.
-2. Check if the edge to traverse has enough space for it.
-3. If one of the checks fails, the drone does not move.
-3. If both checks are true, then it is able to move.
-5. Occupy the edge to traverse, and store it as the 'previous' one.
-6. Update the drone's variables.
-    - the previous node is now the current one.
-    - the current node is -1.
-7. The drone is in transit.
-8. The drone is marked as 'moved'.
-
-2nd turn
-9. Check if the next node has enough space for it.
-10. If there is not space, the drone get stuck in transit and an exception is raised.
-11. If there is, update the drone's variables.
-    - the previous node is now the current one.
-    - the current node is now the next node.
-    - the next node is the following one from the path.
-    - if the new current node is the end node, mark the drone as 'delivered'.
-4. Decrease the occupancy of the previous node and increase the current one's.
-5. The drone is no longer in transit.
-6. The drone is marked as 'moved'.
-7. Free up space in the previous edge.
+<table>
+    <thead><tr>
+        <td colspan="2"><b>Moving to a restricted zone</b></td>
+    </tr></thead>
+    <tbody>
+    <tr>
+        <td>1st turn</td>
+        <td>
+        1. Check if the next node has enough space for it.<br>
+        2. Check if the edge to traverse has enough space for it.<br>
+        3. If one of the checks fails, the drone does not move.<br>
+        3. If both checks are true, then it is able to move.<br>
+        5. Occupy the edge to traverse, and store it as the 'previous' one.<br>
+        6. Update the drone's variables.<br>
+        &emsp;- the previous node is now the current one.<br>
+        &emsp;- the current node is -1.<br>
+        7. The drone is in transit.<br>
+        8. The drone is marked as 'moved'.<br>
+        </td>
+    </tr>
+    <tr>
+        <td>2nd turn</td>
+        <td>
+        9. Check if the next node has enough space for it.<br>
+        10. If there is not space, the drone get stuck in transit and an exception is raised.<br>
+        11. If there is, update the drone's variables.<br>
+        &emsp;- the previous node is now the current one.<br>
+        &emsp;- the current node is now the next node.<br>
+        &emsp;- the next node is the following one from the path.<br>
+        &emsp;- if the new current node is the end node, mark the drone as 'delivered'.<br>
+        12. Decrease the occupancy of the previous node and increase the current one's.<br>
+        13. The drone is no longer in transit.<br>
+        14. The drone is marked as 'moved'.<br>
+        15. Free up space in the previous edge.<br>
+        </td>
+    </tr>
+    </tbody>
+</table>
 
 ### Benchmarks
 
@@ -418,11 +453,47 @@ connection: merge_point-goal [max_link_capacity=2]
 
 The parsing function will create a Graph wil the following data:
 
-|  |  |  |  |
-|--|--|--|--|
-| nodes | {<br>0: (start, 0, 0, green, normal, 0, 1),<br>1: (slow_path1, 1, -1, red, restricted, 0, 1),<br>2: (slow_path2, 2, -1, red, normal, 0, 1),<br>3: (fast_junction, 1, 0, blue, priority, 0, 2),<br>4: (fast_path, 2, 0, blue, priority, 0, 1),<br>5: (merge_point, 3, 0, yellow, normal, 0, 3),<br>6: (goal, 4, 0, green,  normal, 0, 1),<br>} | edges | {<br>0: (0, 1, 0, 1),<br>1: (0, 3, 0, 1),<br>2: (1, 2, 0, 1),<br>3: (2, 5, 0, 1),<br>4: (3, 4, 0, 1),<br>5: (4, 5, 0, 1),<br>6: (5, 6, 0, 2),<br>}
-| start     | 0 | nb_drones | 5 |
-| end       | 6 |   |   |
+<table>
+    <tbody>
+    <tr>
+        <td>nodes</td>
+        <td>
+            {<br>
+            &emsp;0: (start, 0, 0, green, normal, 0, 1),<br>
+            &emsp;1: (slow_path1, 1, -1, red, restricted, 0, 1),<br>
+            &emsp;2: (slow_path2, 2, -1, red, normal, 0, 1),<br>
+            &emsp;3: (fast_junction, 1, 0, blue, priority, 0, 2),<br>
+            &emsp;4: (fast_path, 2, 0, blue, priority, 0, 1),<br>
+            &emsp;5: (merge_point, 3, 0, yellow, normal, 0, 3),<br>
+            &emsp;6: (goal, 4, 0, green,  normal, 0, 1),<br>
+            }
+        </td>
+    </tr>
+    <tr>
+        <td>edges</td>
+        <td>
+            {<br>
+            &emsp;0: (0, 1, 0, 1),<br>
+            &emsp;1: (0, 3, 0, 1),<br>
+            &emsp;2: (1, 2, 0, 1),<br>
+            &emsp;3: (2, 5, 0, 1),<br>
+            &emsp;4: (3, 4, 0, 1),<br>
+            &emsp;5: (4, 5, 0, 1),<br>
+            &emsp;6: (5, 6, 0, 2),<br>
+            }
+        </td>
+    </tr>
+    <tr>
+        <td>start</td><td>0</td>
+    </tr>
+    <tr>
+        <td>end</td><td>5</td>
+    </tr>
+    <tr>
+        <td>nb_drones</td><td>6</td>
+    </tr>
+    </tbody>
+</table>
 
 Given this file, the adjacency list will look like this:
 ```
@@ -470,7 +541,6 @@ Since D5 is left after the first loop, it will be assigned to the first path.
 
 Now that all the drones have their path, we can let them fly through the Graph.
 
-The drones will fly through the Graph in turns. Every turn, all drones will try to move to their assigned 'next node', and if they can successfuly move, they will be displayed in the output alongside the name of their new current position in the Graph.
 These drones, following their assigned path, will produce this output:
 ```
 D1-fast_junction D2-fast_junction D3--start-slow_path1 
@@ -516,18 +586,18 @@ Movement done in 0.000411 seconds
 
 #### Guides
 
-- [Introduction to Graphs in Python](https://www.geeksforgeeks.org/python/introduction-to-graphs-in-python/)
-- [Breadth First Search for a Graph in Python](https://www.geeksforgeeks.org/python/python-program-for-breadth-first-search-or-bfs-for-a-graph/)
+- [Introduction to Graphs in Python - GeeksforGeeks](https://www.geeksforgeeks.org/python/introduction-to-graphs-in-python/)
+- [Breadth First Search for a Graph in Python - GeeksforGeeks](https://www.geeksforgeeks.org/python/python-program-for-breadth-first-search-or-bfs-for-a-graph/)
+- [Difference Between List and Tuple in Python - GeeksforGeeks](https://www.geeksforgeeks.org/python/python-difference-between-list-and-tuple/)
 
 #### Documentation
 
-- [uv documentation](https://docs.astral.sh/uv/)
-- [Dijkstra's_algorithm](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm/)
-- [Difference Between List and Tuple in Python](https://www.geeksforgeeks.org/python/python-difference-between-list-and-tuple/)
+- [uv - documentation](https://docs.astral.sh/uv)
+- [Dijkstra's algorithm - Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
 
 #### Projects
 
-- [Fly-in by megyant](https://github.com/megyant/42_Fly-in)
+- [Fly-in by megyant - GitHub](https://github.com/megyant/42_Fly-in)
 
 #### IA
 
