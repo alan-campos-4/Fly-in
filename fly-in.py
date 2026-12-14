@@ -5,7 +5,7 @@ import time
 import traceback
 from src import (
     Graph, ParserError, StageException,
-    get_data_from_file, find_paths, travel
+    get_options, get_data_from_file, find_paths, travel, full_display
 )
 
 
@@ -25,30 +25,16 @@ def arguments() -> argparse.Namespace:
     map_group = parser.add_mutually_exclusive_group()
     map_group.add_argument("-m", "--map-file", nargs='?')
     map_group.add_argument("-a", "--all", action='store_true')
-    parser.add_argument("--show-paths", action='store_true')
-    parser.add_argument("--multipath", action='store_false')
+    output_group = parser.add_mutually_exclusive_group()
+    output_group.add_argument("-v", "--verbose", action='store_true')
+    output_group.add_argument("--show-paths", action='store_true')
+    parser.add_argument("-g", "--full-graph", action='store_true')
+    path_group = parser.add_mutually_exclusive_group()
+    path_group.add_argument("--multipath", action='store_false')
+    path_group.add_argument("-c", "--compare", action='store_true')
     parser.add_argument("--hide-drones", action='store_true')
-    parser.add_argument("-v", "--verbose", action='store_true')
-    parser.add_argument("-c", "--compare", action='store_true')
     parser.add_argument("--visual", action='store_true')
     return parser.parse_args()
-
-
-def get_options() -> dict[int, str]:
-    """Return all the available options for map files."""
-    return {
-        0: "easy/01_linear_path.txt",
-        1: "easy/02_simple_fork.txt",
-        2: "easy/03_basic_capacity.txt",
-        3: "medium/01_dead_end_trap.txt",
-        4: "medium/02_circular_loop.txt",
-        5: "medium/03_priority_puzzle.txt",
-        6: "hard/01_maze_nightmare.txt",
-        7: "hard/02_capacity_hell.txt",
-        8: "hard/03_ultimate_challenge.txt",
-        9: "challenger/01_the_impossible_dream.txt",
-        10: "test.txt"
-    }
 
 
 def option_menu(options: dict[int, str], map_file: str) -> str | None:
@@ -118,6 +104,8 @@ def main(args: argparse.Namespace, map_file: str) -> None:
             print(f"Map file: {filename}")
             curr_time = time.time()
         g: Graph = get_data_from_file(filename)
+        if args.full_graph:
+            full_display(g)
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
         find_paths(g, verbose)

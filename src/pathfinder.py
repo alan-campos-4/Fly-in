@@ -70,6 +70,7 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
         PathFindingError:   if end node could not be reached.
     """
     parent, dist = bfs(adj_list, zone_values, start, size)
+    """
     if verbose:
         print("        ", end='')
         print('  '.join([f"{a:02}" for a in range(size)]))
@@ -77,6 +78,7 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
         print(', '.join([f"{a:02}" for a in parent]))
         print("dist:   ", end='')
         print(', '.join([f"{a:02}" for a in dist]))
+    """
     if dist[end] == 1e9:
         raise PathFindingError(
             "The start and end nodes could not be connected to each other"

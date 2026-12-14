@@ -1,7 +1,7 @@
-from blessed import Terminal
-from typing import Any
 from .models import Graph, Node, Edge, Drone
 from .errors import MovementError
+from blessed import Terminal
+from .output import apply_color
 
 
 def get_paths_id(g: Graph, n_paths: int, n_drones: int) -> list[int]:
@@ -180,30 +180,17 @@ def display_drones(term: Terminal, drones: list[Drone], names: list[str],
         colors:     the colors of each node in the Graph.
     """
 
-    def apply_color(term: Terminal, names: list[str], colors: list[str],
-                    node: int) -> Any:
-        """Apply the corresponding color to the name of a node.
-
-        Args:
-            node:   the index of the node to print with color.
-
-        Returns:
-            the name string with its corresponding color applied, or
-                the name alone, if the node has no color.
-        """
-        try:
-            return getattr(term, colors[node])(names[node])
-        except Exception:
-            return names[node]
-
     for d in drones:
         print(f"{d}-", end='')
         if d.curr_node != -1:
-            print(apply_color(term, names, colors, d.curr_node), end='')
+            print(apply_color(term, names[d.curr_node],
+                              colors[d.curr_node]), end='')
         else:
-            print(apply_color(term, names, colors, d.prev_node), end='')
+            print(apply_color(term, names[d.prev_node],
+                              colors[d.prev_node]), end='')
             print("--", end='')
-            print(apply_color(term, names, colors, d.next_node), end='')
+            print(apply_color(term, names[d.next_node],
+                              colors[d.next_node]), end='')
         print(" ", end='')
     print()
 
