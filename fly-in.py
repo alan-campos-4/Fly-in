@@ -5,7 +5,8 @@ import time
 import traceback
 from src import (
     Graph, ParserError, StageException,
-    get_options, get_data_from_file, find_paths, travel, full_display
+    get_options, check_optimum, get_data_from_file, find_paths,
+    travel, full_display
 )
 
 
@@ -33,6 +34,7 @@ def arguments() -> argparse.Namespace:
     path_group.add_argument("--multipath", action='store_false')
     path_group.add_argument("-c", "--compare", action='store_true')
     parser.add_argument("--hide-drones", action='store_true')
+    parser.add_argument("-e", "--evaluate", action='store_true')
     parser.add_argument("--visual", action='store_true')
     return parser.parse_args()
 
@@ -79,8 +81,8 @@ def time_passed(msg: str, prev_time: float) -> float:
 def main(args: argparse.Namespace, map_file: str) -> None:
     """The main function. Runs the program for a given file."""
 
-    def drone_movement(g: Graph, verbose: bool, hide: bool,
-                       mp: bool) -> None:
+    def drone_movement(g: Graph, verbose: bool,
+                       args, mp: bool) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
@@ -88,14 +90,17 @@ def main(args: argparse.Namespace, map_file: str) -> None:
             verbose:    the verbose flag.
             hide:       the hide_drones flag.
             mp:         the multipath flag.
+            eval:       the evaluate flag.
         """
-        turns, total, miss = travel(g, verbose, hide, mp)
+        turns, total, miss = travel(g, verbose, args.hide_drones, mp)
         if verbose:
             print(f"Total turns: {turns}")
             print(f"Average moves per turn: {(total / turns):.4f}")
             print(f"Turns with no movement: {miss}")
         else:
             print(f"{turns} turns")
+        if args.evaluate:
+            check_optimum(optimum, turns)
 
     filename: str = './maps/' + map_file
     verbose: bool = args.verbose
@@ -116,11 +121,11 @@ def main(args: argparse.Namespace, map_file: str) -> None:
             g.print_paths()
         if args.compare:
             print("Single path:")
-            drone_movement(g, verbose, args.hide_drones, False)
+            drone_movement(g, verbose, args, False)
             print("Multiple paths:")
-            drone_movement(g, verbose, args.hide_drones, True)
+            drone_movement(g, verbose, args, True)
         else:
-            drone_movement(g, verbose, args.hide_drones, args.multipath)
+            drone_movement(g, verbose, args, args.multipath)
         if verbose:
             curr_time = time_passed("Movement", curr_time)
         if args.visual:
@@ -137,7 +142,7 @@ if __name__ == "__main__":
     args = arguments()
     try:
         if args.all:
-            for map_file in options.values():
+            for map_file, optimum in options.values():
                 print(f"====== Map {map_file} ======")
                 main(args, map_file)
                 print()

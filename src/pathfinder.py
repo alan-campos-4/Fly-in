@@ -121,7 +121,7 @@ def get_adjacency_list(edges: dict[int, Edge], size: int,
 
 
 def check_edge_remove(adj_list: list[set[int]], path: tuple[int, ...],
-                      start: int, end: int) -> set[tuple[int, int]]:
+                      ) -> set[tuple[int, int]]:
     """Find any removable edges found within a path.
     Check the README.md for the definition of a removable edge.
 
@@ -173,7 +173,7 @@ def find_paths(g: Graph, verbose: bool) -> None:
                                      size, verbose)
     g.add_path(path, path_l)
 
-    removable_edges = check_edge_remove(adj_list, path, start, end)
+    removable_edges = check_edge_remove(adj_list, path)
     if verbose:
         print(f"Removable: {removable_edges}")
     while removable_edges:

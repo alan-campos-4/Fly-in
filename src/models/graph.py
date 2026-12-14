@@ -89,25 +89,14 @@ class Graph(BaseModel):
             """..."""
             return all(e in a for e in b)
 
-        print("pppp")
-        print(self.paths)
         priority_nodes = [i for i, n in self.nodes.items()
                           if n.zone.value == 'priority']
         if len(priority_nodes) > 0:
-            valid_paths = [p for p in self.paths
+            paths = [p for p in self.paths
                            if all_exist(p, priority_nodes)]
-            self.paths = valid_paths
-            self.n_paths = len(valid_paths)
-        # print(self.paths)
-        if self.n_paths > 1:
-            base_len = len(self.paths[0])
-            base_cost = self.costs[0]
-            paths = [self.paths[i] for i in range(self.n_paths)
-                     if not (self.costs[i] > base_cost + 2 or
-                     len(self.paths[i]) > base_len + 2)]
-            self.paths = paths
-            self.n_paths = len(paths)   
-        print(self.paths)
+            if len(paths) > 1:
+                self.paths = paths
+                self.n_paths = len(paths)
 
     # ====================
     # REMOVE

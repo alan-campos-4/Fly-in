@@ -1,6 +1,6 @@
 from .models import Graph, Drone
 from .errors import ParserError, StageException
-from .parser import get_options, get_data_from_file
+from .parser import get_options, check_optimum, get_data_from_file
 from .pathfinder import find_paths
 from .travel import travel, display_drones
 from .output import full_display, apply_color
@@ -8,7 +8,7 @@ from .output import full_display, apply_color
 
 __all__ = [
     'Graph', 'ParserError', 'StageException',
-    'get_options', 'get_data_from_file', 'find_paths', 'travel',
-    'full_display',
+    'get_options', 'check_optinum', 'get_data_from_file', 'find_paths',
+    'travel', 'full_display',
     'apply_color', 'display_drones', 'Drone'
 ]

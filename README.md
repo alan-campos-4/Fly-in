@@ -191,6 +191,7 @@ The command has the following flags:
     -m, --map-file M    Select a specific map file,
                             int for available files, or str for a new one.
     -a, --all           Run the program with all available map files.
+    -e, --evaluate      Check that the program follows the optimal number of turns.
     -v, --verbose       Show the verbose output.
 
 Examples
@@ -198,7 +199,7 @@ Examples
 make run ARGS="--map-file 0"
 make run ARGS="--map-file=5 --verbose"
 make run ARGS="-v --all"
-make run ARGS="-m easy/01_linear_path.txt"
+make run ARGS="-m easy/01_linear_path.txt -e"
 ```
 
 #### Verbose output

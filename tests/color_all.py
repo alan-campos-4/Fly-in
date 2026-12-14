@@ -7,7 +7,7 @@ def find_all_colors() -> list[str]:
 
     res = set()
     opts = get_options()
-    for filename in opts.values():
+    for filename, _ in opts.values():
         print(f"Checking {filename}...")
         try:
             g: Graph = get_data_from_file('maps/' + filename)

@@ -10,20 +10,29 @@ from .errors import ParserError, ParserMessage
 
 
 def get_options() -> dict[int, str]:
-    """Return all the available options for map files."""
+    """Return all the available options for map files and their optimum."""
     return {
-        0: "easy/01_linear_path.txt",
-        1: "easy/02_simple_fork.txt",
-        2: "easy/03_basic_capacity.txt",
-        3: "medium/01_dead_end_trap.txt",
-        4: "medium/02_circular_loop.txt",
-        5: "medium/03_priority_puzzle.txt",
-        6: "hard/01_maze_nightmare.txt",
-        7: "hard/02_capacity_hell.txt",
-        8: "hard/03_ultimate_challenge.txt",
-        9: "challenger/01_the_impossible_dream.txt",
-        10: "test.txt"
+        0: ("easy/01_linear_path.txt", 4),
+        1: ("easy/02_simple_fork.txt", 4),
+        2: ("easy/03_basic_capacity.txt", 4),
+        3: ("medium/01_dead_end_trap.txt", 8),
+        4: ("medium/02_circular_loop.txt", 10),
+        5: ("medium/03_priority_puzzle.txt", 6),
+        6: ("hard/01_maze_nightmare.txt", 13),
+        7: ("hard/02_capacity_hell.txt", 16),
+        8: ("hard/03_ultimate_challenge.txt", 26),
+        9: ("challenger/01_the_impossible_dream.txt", 43),
     }
+
+
+def check_optimum(optinum: int, result: int) -> None:
+    """..."""
+    if result == optinum:
+        print("Full marks")
+    elif result > optinum and result <= int(optinum * 1.25):
+        print("Pass")
+    else:
+        print("Fail")
 
 
 # =============================================
