@@ -40,13 +40,11 @@ def get_paths_id(g: Graph, n_paths: int, n_drones: int) -> list[int]:
 
         p_i = 0
         for d_i in range(n_drones):
-            if assigned[p_i] >= limit[p_i]:
-                p_i += 1
-            if p_i < n_paths:
-                paths_id[d_i] = p_i
-                assigned[p_i] += 1
-            else:
+            if p_i == n_paths:
                 p_i = 0
+            paths_id[d_i] = p_i
+            assigned[p_i] += 1
+            p_i += 1
         # If after the first assignment loop there are drones without paths,
         # repeat the loop without a limit.
         p_i = 0
@@ -174,22 +172,20 @@ def display_drones(term: Terminal, drones: list[Drone], names: list[str],
     If the node is located in an edge, print its previous and next nodes.
 
     Args:
-        term:       the Terminal object.
+        term:       the initialized Terminal object.
         drones:     the drones that moved this turn.
         names:      the names of each node in the Graph.
         colors:     the colors of each node in the Graph.
     """
-
     for d in drones:
         print(f"{d}-", end='')
         if d.curr_node != -1:
             print(apply_color(term, names[d.curr_node],
                               colors[d.curr_node]), end='')
         else:
-            print(apply_color(term, names[d.prev_node],
+            print(apply_color(term, f"-{names[d.prev_node]}",
                               colors[d.prev_node]), end='')
-            print("--", end='')
-            print(apply_color(term, names[d.next_node],
+            print(apply_color(term, f"-{names[d.next_node]}",
                               colors[d.next_node]), end='')
         print(" ", end='')
     print()
@@ -203,7 +199,7 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
     the value of the multipath flag.
 
     The movement follows turn scheduling. In every turn, each drone tries
-    to move to its next node in its path. The drones that successfully move
+    to move to the next node in its path. The drones that successfully move
     are displayed in the output.
 
     Args:
@@ -258,6 +254,7 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
                 display_drones(term, moved, node_names, node_colors)
         else:
             raise MovementError("The drones are unable to move")
+        # print([n.curr_drones for n in nodes.values()])
         if delivered_count == n_drones:
             break
         t += 1

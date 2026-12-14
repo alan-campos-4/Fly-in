@@ -120,37 +120,33 @@ def get_adjacency_list(edges: dict[int, Edge], size: int,
     return adl
 
 
-def check_edge_remove(adj_list: list[set[int]], zone_values: list[str],
-                      start: int, end: int, size: int
-                      ) -> set[tuple[int, int]]:
-    """Find any node in the adjancency list with removable edges.
-
-    In order for a path to be made between any two nodes, there must be
-    a minimum amount of edges (1 for the start and end, and 2 for the rest).
-    All other edges are considered to be removable.
+def check_edge_remove(adj_list: list[set[int]], path: tuple[int, ...],
+                      start: int, end: int) -> set[tuple[int, int]]:
+    """Find any removable edges found within a path.
+    Check the README.md for the definition of a removable edge.
 
     Args:
         adj_list:   the adjacency list of the Graph.
+        path:       the original path.
         start:      the Graph's start node.
         end:        the Graph's end node.
-        size:       the number of nodes in the Graph.
 
     Returns:
         a set containing edges, as tuples of two integers, that can be removed.
     """
     removable = set()
     # For every node represented in the adjacency list
-    for i in range(size):
-        neighbors = adj_list[i]
+    i = 0
+    while i < len(path) - 1:
+        curr = path[i]
+        next = path[i + 1]
         # if it is a regular node with more than 2 neighbors,
         # or it is the start or end node and has more than 3 neighbors,
-        if (((i == start or i == end) and len(neighbors) > 1)
-                or len(neighbors) > 2):
-            # and the neighbor has more than one edge,
-            for n in neighbors:
-                if len(adj_list[n]) > 1:
-                    # then the edge is considered removable.
-                    removable.add((i, n))
+        if len(adj_list[curr]) > 1 and len(adj_list[next]) > 1:
+            # then the edge is considered removable,
+            # if its contained within the path.
+            removable.add((curr, next))
+        i += 1
     return removable
 
 
@@ -177,8 +173,7 @@ def find_paths(g: Graph, verbose: bool) -> None:
                                      size, verbose)
     g.add_path(path, path_l)
 
-    removable_edges = check_edge_remove(adj_list, zone_values, start, end,
-                                        size)
+    removable_edges = check_edge_remove(adj_list, path, start, end)
     if verbose:
         print(f"Removable: {removable_edges}")
     while removable_edges:
@@ -206,3 +201,5 @@ def find_paths(g: Graph, verbose: bool) -> None:
         removable_edges.remove((node_a, node_b))
     g.sort_paths()
     g.clean_paths()
+    if g.n_paths < 1:
+            raise PathFindingError("No paths available")

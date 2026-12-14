@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 class Graph(BaseModel):
     """A Graph is a non-linear data structure that consists of points,
     called nodes, and connections between those points, called edges.
-    In this project, Graphs will be weighted and undirected.
 
     Variables:
         nodes:      all the nodes in this graph, stored in a dict, where the
@@ -85,14 +84,30 @@ class Graph(BaseModel):
 
     def clean_paths(self) -> None:
         """..."""
-        base_len = len(self.paths[0])
-        base_cost = self.costs[0]
-        num = self.n_paths - 1
-        for i in range(num, 1, -1):
-            if (self.costs[i] > base_cost + 2 or
-                    len(self.paths[i]) > base_len + 2):
-                self.paths.pop(i)
-                self.n_paths -= 1
+
+        def all_exist(a, b) -> bool:
+            """..."""
+            return all(e in a for e in b)
+
+        print("pppp")
+        print(self.paths)
+        priority_nodes = [i for i, n in self.nodes.items()
+                          if n.zone.value == 'priority']
+        if len(priority_nodes) > 0:
+            valid_paths = [p for p in self.paths
+                           if all_exist(p, priority_nodes)]
+            self.paths = valid_paths
+            self.n_paths = len(valid_paths)
+        # print(self.paths)
+        if self.n_paths > 1:
+            base_len = len(self.paths[0])
+            base_cost = self.costs[0]
+            paths = [self.paths[i] for i in range(self.n_paths)
+                     if not (self.costs[i] > base_cost + 2 or
+                     len(self.paths[i]) > base_len + 2)]
+            self.paths = paths
+            self.n_paths = len(paths)   
+        print(self.paths)
 
     # ====================
     # REMOVE

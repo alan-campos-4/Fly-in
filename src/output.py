@@ -1,25 +1,28 @@
 from blessed import Terminal
 from typing import Any
-from .models import Graph, Node, Edge
+from .models import Graph
 
 
 def apply_color(term: Terminal, name: str, color: str) -> Any:
-    """Apply the corresponding color to the name of a node.
+    """Apply color to a given string to be displayed in the output.
+
+    The getattr function makes a custom call to the Terminal object,
+    e.g.: if `color` is 'red', the call getattr(term, color)(name) will become
+    term.red(name), and will return the `string` with red text.
 
     Args:
-        term:   the initialized Terminal class.
+        term:   the initialized Terminal object.
         name:   the string to apply the color to.
         color:  the color to apply.
 
     Returns:
-        the name string with its corresponding color applied, or
-            the name alone, if the node has no color.
+        the name string with the given color applied, if it is not empty.
     """
 
     def rainbow(term: Terminal, name: str) -> Any:
-        """..."""
+        """Return the string with each letter in a different color."""
 
-        colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple']
+        colors = get_colors()
         result = []
         i = 0
         for letter in name:
@@ -29,9 +32,7 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
                 i = 0
         return (''.join(result))
 
-    if color == '':
-        return name
-    elif color == 'rainbow':
+    if color == 'rainbow':
         return rainbow(term, name)
     else:
         try:
@@ -41,10 +42,14 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
 
 
 def full_display(g: Graph) -> None:
+    """Display all the nodes in the Graph, applying colors."""
 
     t = Terminal()
-    print("\nNodes")
     for i, n in g.nodes.items():
-        print(f"{i}: {apply_color(t, n.name, n.color)} | max: {n.max_drones}")
-    for i, e in g.edges.items():
-        print(f"   {e.node_a}--{e.node_b} ({e.max_link_capacity})")
+        print(f"{i}: {apply_color(t, n.name, n.color)}  max: {n.max_drones}  "
+              f"zone: {n.zone.value}")
+    print()
+
+
+def get_colors() -> list[str]:
+    return ['red', 'orange', 'yellow', 'green', 'blue', 'purple']

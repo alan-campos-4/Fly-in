@@ -18,4 +18,3 @@ if __name__ == "__main__":
     result2 = test_all(second_check)
     if result1 == result2:
         print("They are equivalent")
-    

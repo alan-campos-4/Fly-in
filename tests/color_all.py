@@ -1,7 +1,5 @@
 from blessed import Terminal
-from src.models import Graph
-from src.output import apply_color
-from src.parser import get_options, get_data_from_file
+from src import (Graph, apply_color, get_options, get_data_from_file)
 
 
 def find_all_colors() -> list[str]:
