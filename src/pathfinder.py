@@ -95,7 +95,7 @@ def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
     return tuple(path), i
 
 
-def get_adjacency_list(edges: dict[int, Edge], size: int,
+def get_adjacency_list(edges: list[Edge], size: int,
                        zone_values: list[str]) -> list[set[int]]:
     """Return the adjacency list based on the nodes and edges of the graph.
     The nodes marked as 'blocked' are ignored.
@@ -111,7 +111,7 @@ def get_adjacency_list(edges: dict[int, Edge], size: int,
             and each set is the neighbors of that node.
     """
     adl: list[set[int]] = [set() for _ in range(size)]
-    for edge in edges.values():
+    for edge in edges:
         zone_a = zone_values[edge.node_a]
         zone_b = zone_values[edge.node_b]
         if zone_a != 'blocked' and zone_b != 'blocked':
@@ -164,7 +164,7 @@ def find_paths(g: Graph, verbose: bool) -> None:
     Raises:
         PathFindingError:   if the Graph is not solvable.
     """
-    zone_values = [n.zone.value for n in g.nodes.values()]
+    zone_values = [n.zone.value for n in g.nodes]
     start = g.start
     end = g.end
     size = len(g.nodes)
@@ -202,4 +202,4 @@ def find_paths(g: Graph, verbose: bool) -> None:
     g.sort_paths()
     g.clean_paths()
     if g.n_paths < 1:
-            raise PathFindingError("No paths available")
+        raise PathFindingError("No paths available")

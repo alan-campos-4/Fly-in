@@ -13,14 +13,18 @@ from src import (
 def arguments() -> argparse.Namespace:
     """Parse the arguments received through the command line.
 
-    - map_file:     select one map file by inputting its index.
+    - map-file:     select one map file by inputting its index.
     - all:          select all map files.
     - verbose:      display more information and the time taken
                         between operations.
-    - multipath:    distribute the drones across paths, True by default.
-    - hide_drones:  hide the movement of drones each turn.
-    - compare:      compare a map file with multipath True and False.
-    - visual:       display the graph.
+    - show-paths:   display the paths found.
+    - full-graph:   display the all graph's nodes with their values.
+    - multipath:    make the drones take multiple paths.
+    - compare:      compare the output with mulipath on and off.
+    - hide-drones:  do not display the drone movement in the output.
+    - evaluate:     check whether the amount of turns the drone movement takes
+                        is optimal or not.
+    - visual:		display the graph with networkx.
     """
     parser = argparse.ArgumentParser()
     map_group = parser.add_mutually_exclusive_group()
@@ -39,7 +43,8 @@ def arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def option_menu(options: dict[int, str], map_file: str) -> str | None:
+def option_menu(options: dict[int, tuple[str, int]],
+                map_file: str) -> tuple[str, int] | tuple[None, None]:
     """Return the selected map file. If not received by parameter,
     display all possibles files in the output.
 
@@ -48,16 +53,16 @@ def option_menu(options: dict[int, str], map_file: str) -> str | None:
         map_file:   the map_file command line argument.
 
     Returns:
-        the name of the selected file, or None.
+        the name and optimum of the selected file, or None.
     """
     opt: int = -1
     if map_file:
         try:
             opt = int(map_file)
         except ValueError:
-            return map_file
+            pass
     else:
-        for key, name in options.items():
+        for key, (name, optimum) in options.items():
             print(f" {key} - {name}")
         opt_str: str = input("Select an option: ")
         try:
@@ -68,7 +73,7 @@ def option_menu(options: dict[int, str], map_file: str) -> str | None:
         return options[opt]
     else:
         print("Option not available.")
-    return None
+    return None, None
 
 
 def time_passed(msg: str, prev_time: float) -> float:
@@ -78,29 +83,28 @@ def time_passed(msg: str, prev_time: float) -> float:
     return curr_time
 
 
-def main(args: argparse.Namespace, map_file: str) -> None:
+def main(args: argparse.Namespace, map_file: str, optimum: int) -> None:
     """The main function. Runs the program for a given file."""
 
-    def drone_movement(g: Graph, verbose: bool,
-                       args, mp: bool) -> None:
+    def drone_movement(g: Graph, verbose: bool, args: argparse.Namespace,
+                       mp: bool) -> None:
         """Initiates the drone movement within the Graph.
 
         Args:
             g:          the Graph object.
             verbose:    the verbose flag.
-            hide:       the hide_drones flag.
-            mp:         the multipath flag.
-            eval:       the evaluate flag.
+            args:       the hide_drones flag.
+            mp:			the evaluate flag.
         """
         turns, total, miss = travel(g, verbose, args.hide_drones, mp)
         if verbose:
-            print(f"Total turns: {turns}")
+            print(f"Total turns: {turns} ({check_optimum(optimum, turns)})")
             print(f"Average moves per turn: {(total / turns):.4f}")
             print(f"Turns with no movement: {miss}")
+        elif args.evaluate:
+            print(f"{turns} turns ({check_optimum(optimum, turns)})")
         else:
             print(f"{turns} turns")
-        if args.evaluate:
-            check_optimum(optimum, turns)
 
     filename: str = './maps/' + map_file
     verbose: bool = args.verbose
@@ -144,12 +148,12 @@ if __name__ == "__main__":
         if args.all:
             for map_file, optimum in options.values():
                 print(f"====== Map {map_file} ======")
-                main(args, map_file)
+                main(args, map_file, optimum)
                 print()
         else:
-            mapfile_opt = option_menu(options, args.map_file)
-            if mapfile_opt:
-                main(args, mapfile_opt)
+            map_file1, optimum1 = option_menu(options, args.map_file)
+            if map_file1 and optimum1:
+                main(args, map_file1, optimum1)
     except KeyboardInterrupt:
         print("\nProgram interrupted.")
     except Exception:

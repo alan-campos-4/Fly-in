@@ -21,8 +21,7 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
 
     def rainbow(term: Terminal, name: str) -> Any:
         """Return the string with each letter in a different color."""
-
-        colors = get_colors()
+        colors = ['red', 'orange', 'yellow', 'green', 'blue', 'purple']
         result = []
         i = 0
         for letter in name:
@@ -41,15 +40,33 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
             return name
 
 
+def check_optimum(optinum: int, turns: int) -> Any:
+    """Check if the number of turns taken in a Graph is optimal,
+    or within the acceptable range.
+
+    Args:
+        optimum:	the optimal amount of turns for a Graph.
+        turns:		the amount of turns taken in a Graph.
+
+    Returns:
+        a colored string comparing the turns with the optimum.
+    """
+    t = Terminal()
+    if turns < optinum:
+        res = t.red("Under Optimum")
+    elif turns == optinum:
+        res = t.green("Full Marks")
+    elif turns > optinum and turns <= int(optinum * 1.25):
+        res = t.blue("Pass")
+    else:
+        res = t.red("Fail")
+    return res
+
+
 def full_display(g: Graph) -> None:
     """Display all the nodes in the Graph, applying colors."""
-
     t = Terminal()
-    for i, n in g.nodes.items():
+    for i, n in enumerate(g.nodes):
         print(f"{i}: {apply_color(t, n.name, n.color)}  max: {n.max_drones}  "
               f"zone: {n.zone.value}")
     print()
-
-
-def get_colors() -> list[str]:
-    return ['red', 'orange', 'yellow', 'green', 'blue', 'purple']

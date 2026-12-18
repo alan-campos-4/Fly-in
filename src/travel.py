@@ -34,9 +34,9 @@ def get_paths_id(g: Graph, n_paths: int, n_drones: int) -> list[int]:
                 assigned to each drone.
         """
         assigned = [0] * n_paths
-        total_space = sum(spaces)
+        # total_space = sum(spaces)
         # rule of threes
-        limit = [int(n_drones * s / total_space) for s in spaces]
+        # limit = [int(n_drones * s / total_space) for s in spaces]
 
         p_i = 0
         for d_i in range(n_drones):
@@ -69,33 +69,32 @@ def get_paths_id(g: Graph, n_paths: int, n_drones: int) -> list[int]:
     return paths_id
 
 
-def find_edge_to_travel(edges: dict[int, Edge],
+def find_edge_to_travel(edges: list[Edge],
                         curr_node: int, next_node: int) -> int:
     """Return the index of the edge that connects the two nodes given."""
-    for edge_ind, edge in edges.items():
+    for ind, edge in enumerate(edges):
         na = edge.node_a
         nb = edge.node_b
         if curr_node == na and next_node == nb:
-            return edge_ind
+            return ind
         elif curr_node == nb and next_node == na:
-            return edge_ind
+            return ind
     raise MovementError("No edge found")
 
 
-def is_node_available(nodes: dict[int, Node], node: int) -> bool:
+def is_node_available(nodes: list[Node], node: int) -> bool:
     """Return True is the node given has enough space to let another
     drone travel to it."""
     return nodes[node].max_drones - nodes[node].curr_drones > 0
 
 
-def is_edge_traversable(edges: dict[int, Edge], edge: int) -> bool:
+def is_edge_traversable(edges: list[Edge], edge: int) -> bool:
     """Return True if the edge given has enough capacity to let another
     drone travel through it."""
     return edges[edge].max_link_capacity - edges[edge].occupancy > 0
 
 
-def try_to_move(d: Drone, nodes: dict[int, Node],
-                edges: dict[int, Edge]) -> bool:
+def try_to_move(d: Drone, nodes: list[Node], edges: list[Edge]) -> bool:
     """
     Make a drone attempt to move to the next node in its path.
 
@@ -218,8 +217,8 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
     nodes = g.nodes
     edges = g.edges
     n_drones = g.nb_drones
-    node_names = [n.name for n in nodes.values()]
-    node_colors = [n.color for n in nodes.values()]
+    node_names = [n.name for n in nodes]
+    node_colors = [n.color for n in nodes]
 
     # Set the start node with all drones in it.
     nodes[g.start].curr_drones = n_drones
@@ -254,7 +253,6 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
                 display_drones(term, moved, node_names, node_colors)
         else:
             raise MovementError("The drones are unable to move")
-        # print([n.curr_drones for n in nodes.values()])
         if delivered_count == n_drones:
             break
         t += 1

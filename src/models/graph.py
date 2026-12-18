@@ -12,23 +12,19 @@ class Graph(BaseModel):
     called nodes, and connections between those points, called edges.
 
     Variables:
-        nodes:      all the nodes in this graph, stored in a dict, where the
-                key is an increasing index, and the value is a Node object
-                with the corresponding values.
-        edges:      all the edges in this graph, stored in a dict, where the
-                key is an increasing index, and the value is an Edge object
-                with the corresponding values.
+        nodes:      all the nodes in this graph.
+        edges:      all the edges in this graph.
         start:      the index of this graph's starting node.
         end:        the index of this graph's ending node.
         nb_drones:  the number of drones that will travel through this graph.
 
-        n_paths:    the number of valid paths.
+        n_paths:    the number of valid paths for this graph.
         paths:      all the valid paths found between the start and end.
         costs:      the minimum cost, in turns, of each path.
         spaces:     the average space, in number of drones, of each path.
     """
-    nodes: dict[int, Node]
-    edges: dict[int, Edge]
+    nodes: list[Node]
+    edges: list[Edge]
     start: int = Field(ge=0)
     end: int = Field(ge=0)
     nb_drones: int = Field(ge=1)
@@ -85,15 +81,15 @@ class Graph(BaseModel):
     def clean_paths(self) -> None:
         """..."""
 
-        def all_exist(a, b) -> bool:
+        def all_exist(a: tuple[int, ...], b: list[int]) -> bool:
             """..."""
             return all(e in a for e in b)
 
-        priority_nodes = [i for i, n in self.nodes.items()
+        priority_nodes = [i for i, n in enumerate(self.nodes)
                           if n.zone.value == 'priority']
         if len(priority_nodes) > 0:
             paths = [p for p in self.paths
-                           if all_exist(p, priority_nodes)]
+                     if all_exist(p, priority_nodes)]
             if len(paths) > 1:
                 self.paths = paths
                 self.n_paths = len(paths)
@@ -109,8 +105,10 @@ class Graph(BaseModel):
 
     def visualize(self) -> None:
         """Visualize the graph."""
-        for edge in self.edges.values():
-            self.addEdge(edge.node_a, edge.node_b)
+        for edge in self.edges:
+            # self.addEdge(edge.node_a, edge.node_b)
+            temp = [edge.node_a, edge.node_b]
+            self.visual.append(temp)
         G = nx.Graph()
         G.add_edges_from(self.visual)
         nx.draw_networkx(G)
