@@ -96,11 +96,10 @@ def main(args: argparse.Namespace, map_file: str, optimum: int) -> None:
             args:       the hide_drones flag.
             mp:			the evaluate flag.
         """
-        turns, total, miss = travel(g, verbose, args.hide_drones, mp)
+        turns, total = travel(g, verbose, args.hide_drones, mp)
         if verbose:
             print(f"Total turns: {turns} ({check_optimum(optimum, turns)})")
             print(f"Average moves per turn: {(total / turns):.4f}")
-            print(f"Turns with no movement: {miss}")
         elif args.evaluate:
             print(f"{turns} turns ({check_optimum(optimum, turns)})")
         else:

@@ -87,12 +87,18 @@ class Graph(BaseModel):
 
         priority_nodes = [i for i, n in enumerate(self.nodes)
                           if n.zone.value == 'priority']
-        if len(priority_nodes) > 0:
+        """if len(priority_nodes) > 0:
+            print(f"Priorities {priority_nodes}")
             paths = [p for p in self.paths
                      if all_exist(p, priority_nodes)]
-            if len(paths) > 1:
+            print(paths)
+            if len(paths) >= 1:
                 self.paths = paths
-                self.n_paths = len(paths)
+                self.n_paths = len(paths)"""
+        if len(self.paths) > 2:
+            paths_reduced = [self.paths[i] for i in range(2)]
+            self.paths = paths_reduced
+            self.n_paths = 2
 
     # ====================
     # REMOVE

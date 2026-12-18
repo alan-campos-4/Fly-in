@@ -1,6 +1,6 @@
+from blessed import Terminal
 from .models import Graph, Node, Edge, Drone
 from .errors import MovementError
-from blessed import Terminal
 from .output import apply_color
 
 
@@ -238,7 +238,6 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
         term = Terminal()
     t: int = 1
     moved_total: int = 0
-    no_moves_count: int = 0
     delivered_count: int = 0
     while 1:
         moved = []
@@ -258,4 +257,4 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
         t += 1
     # Set the end node as empty, after all drones have finished.
     nodes[g.end].curr_drones = 0
-    return t, moved_total, no_moves_count
+    return t, moved_total

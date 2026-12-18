@@ -6,10 +6,6 @@ from .models import Graph
 def apply_color(term: Terminal, name: str, color: str) -> Any:
     """Apply color to a given string to be displayed in the output.
 
-    The getattr function makes a custom call to the Terminal object,
-    e.g.: if `color` is 'red', the call getattr(term, color)(name) will become
-    term.red(name), and will return the `string` with red text.
-
     Args:
         term:   the initialized Terminal object.
         name:   the string to apply the color to.
@@ -53,14 +49,13 @@ def check_optimum(optinum: int, turns: int) -> Any:
     """
     t = Terminal()
     if turns < optinum:
-        res = t.red("Under Optimum")
+        return t.orange("Below Optimum")
     elif turns == optinum:
-        res = t.green("Full Marks")
+        return t.green("Full Marks")
     elif turns > optinum and turns <= int(optinum * 1.25):
-        res = t.blue("Pass")
+        return t.blue("Pass")
     else:
-        res = t.red("Fail")
-    return res
+        return t.red("Fail")
 
 
 def full_display(g: Graph) -> None:

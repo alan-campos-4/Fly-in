@@ -188,8 +188,7 @@ make run
 
 The command has the following flags:
 
-    -m, --map-file M    Select a specific map file,
-                            int for available files, or str for a new one.
+    -m, --map-file M    Select a specific map file by its index.
     -a, --all           Run the program with all available map files.
     -e, --evaluate      Check that the program follows the optimal number of turns.
     -v, --verbose       Show the verbose output.
@@ -198,8 +197,7 @@ Examples
 ```bash
 make run ARGS="--map-file 0"
 make run ARGS="--map-file=5 --verbose"
-make run ARGS="-v --all"
-make run ARGS="-m easy/01_linear_path.txt -e"
+make run ARGS="-v --all -e"
 ```
 
 #### Verbose output
@@ -290,10 +288,9 @@ At initialization, all drones are given their assigned path. Their 'current node
 #### Turn scheduling
 
 After the paths are selected, the drones will try to fly through the Graph in turns. Every turn will follow these actions:
-1. All drones, in order, will try to move to their next drone; changing the values of the node and edge lists accordingly.
-2. If a drone's movement is sucessful, they will be added to a list.
-3. Once all drones have tried to move, the drones in the list are represented in a new line in the output:
-    - Every drone will be represented alongside the name of their new current position in the Graph
+1. All drones, in order (D1, then D2, then D3, etc.), will try to move to their next drone; changing the values of the node and edge lists accordingly.
+2. Once all drones have tried to move, the drones who could succesfully move are represented in a new line in the output:
+    - Every drone will be represented alongside the name of their new current position in the Graph.
     - If the drone is located in an edge, it will be represented alongside the two nodes connected by that edge.
 3. If no single drone has moved this turn, an error is raised and the movement stops.
 3. If there are drones that have not been delivered yet, continue to the next turn. If they have all been delivered, the movement is complete.
@@ -603,3 +600,78 @@ Movement done in 0.000411 seconds
 #### IA
 
 The AI chatbot Claude was used to resolve incedental problems and unexpected results. No code was provided.
+
+
+
+
+
+
+## Testing
+
+#### Using all paths indiscriminately:
+
+====== Map easy/01_linear_path.txt      4 turns (Full Marks)
+
+====== Map easy/02_simple_fork.txt      4 turns (Full Marks)
+
+====== Map easy/03_basic_capacity.txt   4 turns (Full Marks)
+
+====== Map medium/01_dead_end_trap.txt      8 turns (Full Marks)
+
+====== Map medium/02_circular_loop.txt      11 turns (Pass)
+
+====== Map medium/03_priority_puzzle.txt    6 turns (Full Marks)
+
+====== Map hard/01_maze_nightmare.txt       14 turns (Pass)
+
+====== Map hard/02_capacity_hell.txt        12 turns (Below Optimum)
+
+====== Map hard/03_ultimate_challenge.txt   30 turns (Pass)
+
+====== Map challenger/01_the_impossible_dream.txt ======
+An error occured during drone movement:
+    D4 has been stuck in transit.
+
+#### Only using the first two paths
+
+====== Map easy/01_linear_path.txt      4 turns (Full Marks)
+
+====== Map easy/02_simple_fork.txt      4 turns (Full Marks)
+
+====== Map easy/03_basic_capacity.txt   4 turns (Full Marks)
+
+====== Map medium/01_dead_end_trap.txt      8 turns (Full Marks)
+
+====== Map medium/02_circular_loop.txt      11 turns (Pass)
+
+====== Map medium/03_priority_puzzle.txt    6 turns (Full Marks)
+
+====== Map hard/01_maze_nightmare.txt       14 turns (Pass)
+
+====== Map hard/02_capacity_hell.txt        11 turns (Below Optimum)
+
+====== Map hard/03_ultimate_challenge.txt   27 turns (Pass)
+
+====== Map challenger/01_the_impossible_dream.txt   43 turns (Full Marks)
+
+#### Only using paths that contain priority nodes and the first two paths
+
+====== Map easy/01_linear_path.txt      4 turns (Full Marks)
+
+====== Map easy/02_simple_fork.txt      4 turns (Full Marks)
+
+====== Map easy/03_basic_capacity.txt   4 turns (Full Marks)
+
+====== Map medium/01_dead_end_trap.txt      8 turns (Full Marks)
+
+====== Map medium/02_circular_loop.txt      11 turns (Pass)
+
+====== Map medium/03_priority_puzzle.txt    8 turns (Fail)
+
+====== Map hard/01_maze_nightmare.txt       14 turns (Pass)
+
+====== Map hard/02_capacity_hell.txt        18 turns (Pass)
+
+====== Map hard/03_ultimate_challenge.txt   27 turns (Pass)
+
+====== Map challenger/01_the_impossible_dream.txt   43 turns (Full Marks)
