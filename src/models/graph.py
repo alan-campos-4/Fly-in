@@ -21,7 +21,7 @@ class Graph(BaseModel):
         n_paths:    the number of valid paths for this graph.
         paths:      all the valid paths found between the start and end.
         costs:      the minimum cost, in turns, of each path.
-        spaces:     the average space, in number of drones, of each path.
+        spaces:     the number of drones that can exits inside each path.
     """
     nodes: list[Node]
     edges: list[Edge]
@@ -55,10 +55,10 @@ class Graph(BaseModel):
         self.costs.append(cost)
         if path_len > 2:
             space_total = 0
-            for p in path:
-                if p != self.start and p != self.end:
-                    space_total += node.max_drones
-            self.spaces.append(int(space_total / (path_len - 2)))
+            space_total = 0
+            for i in range(1, path_len - 1):
+                space_total += self.nodes[i].max_drones
+            self.spaces.append(space_total)
         else:
             self.spaces.append(self.nb_drones)
         self.paths.append(path)
@@ -81,20 +81,6 @@ class Graph(BaseModel):
     def clean_paths(self) -> None:
         """..."""
 
-        def all_exist(a: tuple[int, ...], b: list[int]) -> bool:
-            """..."""
-            return all(e in a for e in b)
-
-        priority_nodes = [i for i, n in enumerate(self.nodes)
-                          if n.zone.value == 'priority']
-        """if len(priority_nodes) > 0:
-            print(f"Priorities {priority_nodes}")
-            paths = [p for p in self.paths
-                     if all_exist(p, priority_nodes)]
-            print(paths)
-            if len(paths) >= 1:
-                self.paths = paths
-                self.n_paths = len(paths)"""
         if len(self.paths) > 2:
             paths_reduced = [self.paths[i] for i in range(2)]
             self.paths = paths_reduced

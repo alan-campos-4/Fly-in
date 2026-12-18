@@ -7,7 +7,7 @@ class Drone(BaseModel):
 
     Variables:
         ind:        the index of this drone.
-        path:       the path this drone will go through.
+        path:       the path this drone will try to go through.
         pos:        the position of this drone within its path.
         curr_node:  the index of the node this drone is located at.
         next_node:  the index of the node this drone will try to move
@@ -18,6 +18,7 @@ class Drone(BaseModel):
             in the previous turn.
         delivered:  True if this drone has arrived at the end node.
         in_transit: True if this drone is traversing a restricted zone.
+        on_track:   True if this drone is following its path.
 
     If prev_node = -1, the drone is at the start of the path.
     If next_node = -1, the drone is at the end of the path.
@@ -32,6 +33,7 @@ class Drone(BaseModel):
     prev_edge: int = Field(default=-1)
     delivered: bool = Field(default=False)
     in_transit: bool = Field(default=False)
+    on_track: bool = Field(default=False)
 
     def __str__(self) -> str:
         """Return the drone identifier string."""

@@ -4,71 +4,6 @@ from .errors import MovementError
 from .output import apply_color
 
 
-def get_paths_id(g: Graph, n_paths: int, n_drones: int) -> list[int]:
-    """Obtain a list of paths that will be assigned to the drones.
-    The method will depend on the number of drones that need to travel
-    the number of paths available.
-
-    Args:
-        g:          the Graph.
-        paths:      the list of paths.
-        n_paths:    the number of paths.
-        n_drones:   the number of drones.
-
-    Returns:
-        a list of the index of which path will be for every drone.
-    """
-
-    def path_fill(paths_id: list[int],
-                  spaces: list[int],
-                  n_drones: int, n_paths: int) -> None:
-        """Iterate through every drone and assign to it a path.
-        The path to assign will change if it has its capacity filled,
-        or if too many drones have been given it.
-
-        An inital limit is established to ensure that drones do not
-        clutter a small number of paths.
-
-        Args:
-            paths_id:     the ids of the paths that will be
-                assigned to each drone.
-        """
-        assigned = [0] * n_paths
-        # total_space = sum(spaces)
-        # rule of threes
-        # limit = [int(n_drones * s / total_space) for s in spaces]
-
-        p_i = 0
-        for d_i in range(n_drones):
-            if p_i == n_paths:
-                p_i = 0
-            paths_id[d_i] = p_i
-            assigned[p_i] += 1
-            p_i += 1
-        # If after the first assignment loop there are drones without paths,
-        # repeat the loop without a limit.
-        p_i = 0
-        for d_i in [i for i in range(n_drones) if paths_id[i] == -1]:
-            if assigned[p_i] >= spaces[p_i]:
-                p_i += 1
-            if p_i < n_paths:
-                paths_id[d_i] = p_i
-                assigned[p_i] += 1
-            else:
-                p_i = 0
-
-    paths_id = [-1] * n_drones
-    if n_paths == 1:
-        for i in range(n_drones):
-            paths_id[i] = 0
-    elif n_paths >= n_drones:
-        for i in range(n_drones):
-            paths_id[i] = i
-    else:
-        path_fill(paths_id, g.spaces, n_drones, n_paths)
-    return paths_id
-
-
 def find_edge_to_travel(edges: list[Edge],
                         curr_node: int, next_node: int) -> int:
     """Return the index of the edge that connects the two nodes given."""
@@ -190,8 +125,7 @@ def display_drones(term: Terminal, drones: list[Drone], names: list[str],
     print()
 
 
-def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
-           ) -> tuple[int, int, int]:
+def travel(g: Graph, verbose: bool, hide: bool) -> tuple[int, int, int]:
     """Make the drones travel through the Graph following their assigned paths.
 
     Create the list of drones from the list of drone paths, depending on
@@ -224,14 +158,10 @@ def travel(g: Graph, verbose: bool, hide: bool, multipath: bool
     nodes[g.start].curr_drones = n_drones
 
     # Create the list of drones.
-    if multipath:
-        dp = get_paths_id(g, g.n_paths, n_drones)
-    else:
-        dp = [0] * n_drones
-    drones = [Drone(ind=i, path=g.paths[dp[i]]) for i in range(n_drones)]
+    drones = [Drone(ind=i, path=g.paths[0]) for i in range(n_drones)]
     if verbose:
         for i in range(n_drones):
-            print(f"{drones[i]} will follow path {dp[i]}")
+            print(f"{drones[i]} will follow path {0}")
         print()
 
     if not hide:
