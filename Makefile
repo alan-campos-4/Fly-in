@@ -52,5 +52,5 @@ fclean:
 	@rm -rf .venv/
 	@echo $(RED)"Environment cleared."$(END)
 
-evaluate:
-	@uv run $(NAME) -e -a --hide-drones
+evaluate_all:
+	@uv run $(NAME) -a -e --hide-drones

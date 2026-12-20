@@ -51,7 +51,7 @@ def bfs(adj_list: list[set[int]], zone_values: list[str],
 
 
 def shortest_distance(adj_list: list[set[int]], zone_values: list[str],
-                      start: int, end: int, size: int, verbose: bool
+                      start: int, end: int, size: int,
                       ) -> tuple[tuple[int, ...], int]:
     """Create a list of nodes indexes describing the shortest distance
     from start to the end nodes given.
@@ -150,7 +150,7 @@ def check_edge_remove(adj_list: list[set[int]], path: tuple[int, ...],
     return removable
 
 
-def find_paths(g: Graph, verbose: bool) -> None:
+def find_paths(g: Graph) -> None:
     """
     Find the shortest path between the start and end nodes. Then, it will try
     to find alternate paths. All the paths will be saved in the Graph.
@@ -169,13 +169,10 @@ def find_paths(g: Graph, verbose: bool) -> None:
     end = g.end
     size = len(g.nodes)
     adj_list = get_adjacency_list(g.edges, size, zone_values)
-    path, path_l = shortest_distance(adj_list, zone_values, start, end,
-                                     size, verbose)
+    path, path_l = shortest_distance(adj_list, zone_values, start, end, size)
     g.add_path(path, path_l)
 
     removable_edges = check_edge_remove(adj_list, path)
-    if verbose:
-        print(f"Removable: {removable_edges}")
     while removable_edges:
         # At the start of the loop, randomly select an edge as both
         # its nodes, and remove them from the adj_list.
@@ -187,7 +184,7 @@ def find_paths(g: Graph, verbose: bool) -> None:
         # add it to the valid paths.
         try:
             new_path, npl = shortest_distance(adj_list, zone_values,
-                                              start, end, size, False)
+                                              start, end, size)
             if new_path not in g.paths and npl <= size:
                 g.add_path(new_path, npl)
         except PathFindingError:

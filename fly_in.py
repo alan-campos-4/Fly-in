@@ -3,9 +3,10 @@
 import argparse
 import time
 import traceback
+from typing import Any
 from src import (
     Graph, ParserError, StageException,
-    get_options, check_optimum, get_data_from_file, find_paths,
+    get_options, evaluate_map, get_data_from_file, find_paths,
     travel, full_display
 )
 
@@ -83,27 +84,10 @@ def time_passed(msg: str, prev_time: float) -> float:
     return curr_time
 
 
-def main(args: argparse.Namespace, map_file: str, optimum: int) -> None:
-    """The main function. Runs the program for a given file."""
-
-    def drone_movement(g: Graph, verbose: bool, args: argparse.Namespace,
-                       mp: bool) -> None:
-        """Initiates the drone movement within the Graph.
-
-        Args:
-            g:          the Graph object.
-            verbose:    the verbose flag.
-            args:       the hide_drones flag.
-            mp:			the evaluate flag.
-        """
-        turns, total = travel(g, verbose, args.hide_drones, mp)
-        if verbose:
-            print(f"Total turns: {turns} ({check_optimum(optimum, turns)})")
-            print(f"Average moves per turn: {(total / turns):.4f}")
-        elif args.evaluate:
-            print(f"{turns} turns ({check_optimum(optimum, turns)})")
-        else:
-            print(f"{turns} turns")
+def main(args: argparse.Namespace, map_file: str, optimum: int
+         ) -> tuple[Any, bool]:
+    """The main function. Runs the program for a given file and returns
+    the result of the evaluation."""
 
     filename: str = './maps/' + map_file
     verbose: bool = args.verbose
@@ -112,23 +96,26 @@ def main(args: argparse.Namespace, map_file: str, optimum: int) -> None:
             print(f"Map file: {filename}")
             curr_time = time.time()
         g: Graph = get_data_from_file(filename)
-        if args.full_graph:
-            full_display(g)
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
-        find_paths(g, verbose)
-        if args.show_paths:
+        find_paths(g)
+        if args.full_graph:
+            full_display(g)
+            g.print_paths()
+        elif args.show_paths:
             g.print_paths()
         elif verbose:
             curr_time = time_passed("Path finding", curr_time)
             g.print_paths()
-        if args.compare:
-            print("Single path:")
-            drone_movement(g, verbose, args, False)
-            print("Multiple paths:")
-            drone_movement(g, verbose, args, True)
+        turns, total = travel(g, args.hide_drones, verbose)
+        res_str, res_pass = evaluate_map(optimum, turns)
+        if verbose:
+            print(f"Total turns: {turns} ({res_str})")
+            print(f"Average moves per turn: {(total / turns):.4f}")
+        elif args.evaluate:
+            print(f"{turns} turns ({res_str})")
         else:
-            drone_movement(g, verbose, args, args.multipath)
+            print(f"{turns} turns")
         if verbose:
             curr_time = time_passed("Movement", curr_time)
         if args.visual:
@@ -138,6 +125,8 @@ def main(args: argparse.Namespace, map_file: str, optimum: int) -> None:
     except OSError as e:
         msg = str(e).split(']')[1].strip()
         print(f"An error occured: {msg}.")
+    else:
+        return res_str, res_pass
 
 
 if __name__ == "__main__":
@@ -145,10 +134,20 @@ if __name__ == "__main__":
     args = arguments()
     try:
         if args.all:
-            for map_file, optimum in options.values():
-                print(f"====== Map {map_file} ======")
-                main(args, map_file, optimum)
-                print()
+            results = []
+            for ind, (map_file, optimum) in options.items():
+                if args.hide_drones:
+                    print(f"Map {ind} {map_file} : ", end='')
+                    res_str, res_pass = main(args, map_file, optimum)
+                else:
+                    print(f"====== Map {ind} {map_file} ======")
+                    res_str, res_pass = main(args, map_file, optimum)
+                    print()
+                results.append(res_pass)
+            if all(results):
+                print("\nAll tests passed.")
+            else:
+                print("\nTests failed.")
         else:
             map_file1, optimum1 = option_menu(options, args.map_file)
             if map_file1 and optimum1:

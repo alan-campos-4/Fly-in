@@ -9,7 +9,7 @@ class Edge(BaseModel):
         node_b:             the index of the second node in this edge.
         occupancy:          the amount of drones passing through this edge.
         max_link_capaciy:   the maximum amount of drones that can pass
-                        through this edge simultaniously.
+                                occupy this edge.
     """
     node_a: int = Field(ge=0)
     node_b: int = Field(ge=0)

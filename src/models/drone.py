@@ -8,14 +8,15 @@ class Drone(BaseModel):
     Variables:
         ind:        the index of this drone.
         path:       the path this drone will try to go through.
+        path_ind:   the index of the path this drone is trying to follow.
         pos:        the position of this drone within its path.
         curr_node:  the index of the node this drone is located at.
         next_node:  the index of the node this drone will try to move
-            in the next turn.
+                        in the next turn.
         prev_node:  the index of the node this drone was located at
-            in the previous turn.
+                        in the previous turn.
         prev_edge:  the index of the edge this drone went through
-            in the previous turn.
+                        in the previous turn.
         delivered:  True if this drone has arrived at the end node.
         in_transit: True if this drone is traversing a restricted zone.
         on_track:   True if this drone is following its path.
@@ -26,6 +27,7 @@ class Drone(BaseModel):
     """
     ind: int
     path: tuple[int, ...]
+    path_ind: int = Field(default=0)
     pos: int = Field(default=0)
     curr_node: int = Field(default=-1)
     next_node: int = Field(default=-1)

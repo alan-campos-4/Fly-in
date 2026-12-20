@@ -56,12 +56,11 @@ def split_metadata(value: str) -> tuple[str, str | None]:
 
 def check_soe_found(filedata: dict[str, Any],
                     node_index: int, typestr: str) -> None:
-    """Try to establish the given node, identified by its index, as
-    the graph's start or end node.
+    """Store the given node as the graph's start or end node.
 
     Args:
-        filedata:   the dict that contains the data read from the file.
-        node_type:  the index of the node being checked.
+        filedata:   a dictionary containing the data read from the file.
+        node_index: the index of the node being checked.
         typestr:    'start' or 'end'.
 
     Raises:
@@ -77,12 +76,12 @@ def create_node(value: str, is_start: bool, is_end: bool) -> Node:
     in a dict, and use it with model_validate to create a Node.
 
     Args:
-        value:      A string containing data for a new node, after the ':'.
+        value:      a string containing data for a new node, after the ':'.
         is_start:   True if this new node is the start node.
         is_end:     True if this new node is the end node.
 
     Returns:
-        A new node object.
+        a new node object.
 
     Raises:
         ParserMessage: if there are any errors within the values read.
@@ -148,14 +147,14 @@ def find_edge_index(node_name: str, node_list: list[Node]) -> int:
     """Return the index corresponding to the given node name.
 
     Args:
-        node_name:  The name of the node to find.
-        node_list:  The dict containing all the nodes.
+        node_name:  the name of the node to find.
+        node_list:  the graph's nodes.
 
     Returns:
         the index of the node found.
 
     Raises:
-        ParserMessage:  if the index is not found in the dict.
+        ParserMessage:  if the index is not found in the list.
     """
     for i in range(len(node_list)):
         if node_list[i].name == node_name:
@@ -167,12 +166,11 @@ def create_edge(value: str, node_list: list[Node]) -> Edge:
     """Create a graph edge from the value given.
 
     Args:
-        value:      A string containing data for a new edge, after the ':'.
-        node_list:  The dict containing all the nodes.
+        value:      a string containing data for a new edge, after the ':'.
+        node_list: tThe graph's nodes.
 
     Returns:
-        an edge, represented with the indexes of the two nodes it connects,
-            and its maximum link capacity.
+        a new edge object.
 
     Raises:
         ParserMessage:  if there are any errors within the values read.
@@ -213,7 +211,7 @@ def all_nodenames_unique(node_list: list[Node]) -> bool:
     """Check that there are no repeated names in the nodes.
 
     Args:
-        node_list:  a dict containing all the node data.
+        node_list:  the graph's nodes.
 
     Returns:
         True if all the names are unique, False if one is repeated.
@@ -228,7 +226,7 @@ def all_positions_unique(node_list: list[Node]) -> bool:
     """Check that there are no repeated positions in the nodes.
 
     Args:
-        node_list:  a dict containing all the node data.
+        node_list:  the graph's nodes.
 
     Returns:
         True if all the positions are unique, False if one is repeated.
@@ -242,6 +240,9 @@ def all_positions_unique(node_list: list[Node]) -> bool:
 def all_edges_unique(edge_list: list[Edge]) -> bool:
     """Check that all edges found are unique, i.e: there are no edges
     connecting two already connected nodes, in the same or opposite order.
+
+    Args:
+        edge_list:  the graph's edges.
 
     Returns:
         True if all edges are unique, False otherwise.
@@ -257,27 +258,31 @@ def all_edges_unique(edge_list: list[Edge]) -> bool:
     return True
 
 
-def get_isolated_nodes(edges: list[Edge],
-                       node_keys: set[int]) -> set[int]:
+def check_isolated_nodes(node_list: list[Node],
+                         edge_list: list[Edge]) -> set[int]:
     """Check if there are any isolated nodes in the graph, i.e: nodes not
     connected to any other node.
 
-    Create two sets with the node indexes found on either side of an edge,
-    join them, and compare them to the total amount of nodes found.
+    Args:
+        node_list:  the graph's nodes.
+        edge_list:  the graph's edges.
 
-    Variables:
-        edges:      the dict containing all the edges.
-        node_keys:  a set containing all the nodes' indexes.
-
-    Returns:
-        a set with the indexes of the isolated nodes, or an empty set
-            if all the nodes are connected.
+    Raises:
+        ParserMessage:  if there are any isolated nodes in the graph.
     """
-    nodes_a = set([edge.node_a for edge in edges])
-    nodes_b = set([edge.node_b for edge in edges])
-    nodes_connected = nodes_a.union(nodes_b)
-    nodes_missing = node_keys.difference(nodes_connected)
-    return nodes_missing
+    # All the nodes as their indexes
+    all_nodes = set([i for i in range(len(node_list))])
+    # Two sets with the node indexes connected with edges.
+    nodes_a = set([edge.node_a for edge in edge_list])
+    nodes_b = set([edge.node_b for edge in edge_list])
+    # Combine the sets, with union().
+    connected_nodes = nodes_a.union(nodes_b)
+    # Find the missing nodes with difference.
+    iso_nodes = all_nodes.difference(connected_nodes)
+    # If there are missing nodes, raise the error message.
+    if len(iso_nodes) > 0:
+        iso_nodes_names = [node_list[i].name for i in iso_nodes]
+        raise ParserMessage.by_key('NODES_LEFT', ", ".join(iso_nodes_names))
 
 
 # =============================================
@@ -300,7 +305,7 @@ def get_data_from_file(filepath: str) -> Graph:
     Raises:
         FileNotFoundError:  if the file cannot be opened.
         ParserError:        if the data found in the file is invalid,
-            or there is data repeated or missing.
+                                or there is data repeated or missing.
         ValidationError:    if the data cannot validated as a Graph.
     """
     filedata: dict[str, Any] = {}
@@ -377,11 +382,7 @@ def get_data_from_file(filepath: str) -> Graph:
             raise ParserMessage.by_key('START_MISS')
         if 'end' not in filedata:
             raise ParserMessage.by_key('END_MISS')
-        iso_nodes = get_isolated_nodes(edge_list,
-                                       set([i for i in range(len(node_list))]))
-        if len(iso_nodes) > 0:
-            iso_node_names = [node_list[i].name for i in iso_nodes]
-            raise ParserMessage.by_key('NODES_LEFT', ", ".join(iso_node_names))
+        check_isolated_nodes(node_list, edge_list)
     except ParserMessage as e:
         raise ParserError(filepath, -1, e.message)
     filedata.update({'nodes': node_list})

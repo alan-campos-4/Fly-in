@@ -2,9 +2,6 @@ from pydantic import BaseModel, Field, model_validator
 from typing_extensions import Self
 from .node import Node
 from .edge import Edge
-# REMOVE
-import networkx as nx
-import matplotlib.pyplot as plt
 
 
 class Graph(BaseModel):
@@ -85,23 +82,3 @@ class Graph(BaseModel):
             paths_reduced = [self.paths[i] for i in range(2)]
             self.paths = paths_reduced
             self.n_paths = 2
-
-    # ====================
-    # REMOVE
-    # ====================
-
-    def addEdge(self, a: int, b: int) -> None:
-        """Add an edge to the visual list."""
-        temp = [a, b]
-        self.visual.append(temp)
-
-    def visualize(self) -> None:
-        """Visualize the graph."""
-        for edge in self.edges:
-            # self.addEdge(edge.node_a, edge.node_b)
-            temp = [edge.node_a, edge.node_b]
-            self.visual.append(temp)
-        G = nx.Graph()
-        G.add_edges_from(self.visual)
-        nx.draw_networkx(G)
-        plt.show()

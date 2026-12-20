@@ -73,8 +73,8 @@ This program will:
 |--|--|--|
 | node_a | int | the index of the first node in this edge.
 | node_b | int | the index of the second node in this edge.
-| occupancy        | int | the amount of drones passing through this edge.
-| max_link_capaciy | int | the maximum amount of drones that can pass through this edge simultaniously.
+| occupancy        | int | the amount of drones PASSing through this edge.
+| max_link_capaciy | int | the maximum amount of drones that can occupy this edge.
 
 **Drone**
 
@@ -268,8 +268,8 @@ To get the shortest path, we follow these steps starting with the end as the cur
 In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
 
 We can temporarily remove one of these edges and run the BFS algorithm again to try find an alternate path. All paths found are added to the Graph, alongside their *cost* and *space*.
-- **costs**: such that costs[i] is the minimum amount of turns it would take for a drone to pass through paths[i] (2 for restricted zones, 1 for the rest).
-- **spaces**: such that spaces[i] is the average amount of drones that can pass through paths[i] (sum of all node's max_drones divided by the length of the path).
+- **costs**: such that costs[i] is the minimum amount of turns it would take for a drone to PASS through paths[i] (2 for restricted zones, 1 for the rest).
+- **spaces**: such that spaces[i] is the average amount of drones that can PASS through paths[i] (sum of all node's max_drones divided by the length of the path).
 
 Based on these parameters, the paths are then sorted; lowest cost and highest spaces first, which will leave the list of available paths like this:
 
@@ -610,23 +610,17 @@ The AI chatbot Claude was used to resolve incedental problems and unexpected res
 
 #### Using all paths indiscriminately:
 
-====== Map easy/01_linear_path.txt      4 turns (Full Marks)
+====== Map easy/01_linear_path.txt      4 turns (FULL MARKS)
+====== Map easy/02_simple_fork.txt      4 turns (FULL MARKS)
+====== Map easy/03_basic_capacity.txt   4 turns (FULL MARKS)
 
-====== Map easy/02_simple_fork.txt      4 turns (Full Marks)
+====== Map medium/01_dead_end_trap.txt      8 turns (FULL MARKS)
+====== Map medium/02_circular_loop.txt      11 turns (PASS)
+====== Map medium/03_priority_puzzle.txt    6 turns (FULL MARKS)
 
-====== Map easy/03_basic_capacity.txt   4 turns (Full Marks)
-
-====== Map medium/01_dead_end_trap.txt      8 turns (Full Marks)
-
-====== Map medium/02_circular_loop.txt      11 turns (Pass)
-
-====== Map medium/03_priority_puzzle.txt    6 turns (Full Marks)
-
-====== Map hard/01_maze_nightmare.txt       14 turns (Pass)
-
+====== Map hard/01_maze_nightmare.txt       14 turns (PASS)
 ====== Map hard/02_capacity_hell.txt        12 turns (Below Optimum)
-
-====== Map hard/03_ultimate_challenge.txt   30 turns (Pass)
+====== Map hard/03_ultimate_challenge.txt   30 turns (PASS)
 
 ====== Map challenger/01_the_impossible_dream.txt ======
 An error occured during drone movement:
@@ -634,44 +628,63 @@ An error occured during drone movement:
 
 #### Only using the first two paths
 
-====== Map easy/01_linear_path.txt      4 turns (Full Marks)
+====== Map easy/01_linear_path.txt      4 turns (FULL MARKS)
+====== Map easy/02_simple_fork.txt      4 turns (FULL MARKS)
+====== Map easy/03_basic_capacity.txt   4 turns (FULL MARKS)
 
-====== Map easy/02_simple_fork.txt      4 turns (Full Marks)
+====== Map medium/01_dead_end_trap.txt      8 turns (FULL MARKS)
+====== Map medium/02_circular_loop.txt      11 turns (PASS)
+====== Map medium/03_priority_puzzle.txt    6 turns (FULL MARKS)
 
-====== Map easy/03_basic_capacity.txt   4 turns (Full Marks)
-
-====== Map medium/01_dead_end_trap.txt      8 turns (Full Marks)
-
-====== Map medium/02_circular_loop.txt      11 turns (Pass)
-
-====== Map medium/03_priority_puzzle.txt    6 turns (Full Marks)
-
-====== Map hard/01_maze_nightmare.txt       14 turns (Pass)
-
+====== Map hard/01_maze_nightmare.txt       14 turns (PASS)
 ====== Map hard/02_capacity_hell.txt        11 turns (Below Optimum)
+====== Map hard/03_ultimate_challenge.txt   27 turns (PASS)
 
-====== Map hard/03_ultimate_challenge.txt   27 turns (Pass)
-
-====== Map challenger/01_the_impossible_dream.txt   43 turns (Full Marks)
+====== Map challenger/01_the_impossible_dream.txt   43 turns (FULL MARKS)
 
 #### Only using paths that contain priority nodes and the first two paths
 
-====== Map easy/01_linear_path.txt      4 turns (Full Marks)
+====== Map easy/01_linear_path.txt      4 turns (FULL MARKS)
+====== Map easy/02_simple_fork.txt      4 turns (FULL MARKS)
+====== Map easy/03_basic_capacity.txt   4 turns (FULL MARKS)
 
-====== Map easy/02_simple_fork.txt      4 turns (Full Marks)
-
-====== Map easy/03_basic_capacity.txt   4 turns (Full Marks)
-
-====== Map medium/01_dead_end_trap.txt      8 turns (Full Marks)
-
-====== Map medium/02_circular_loop.txt      11 turns (Pass)
-
+====== Map medium/01_dead_end_trap.txt      8 turns (FULL MARKS)
+====== Map medium/02_circular_loop.txt      11 turns (PASS)
 ====== Map medium/03_priority_puzzle.txt    8 turns (Fail)
 
-====== Map hard/01_maze_nightmare.txt       14 turns (Pass)
+====== Map hard/01_maze_nightmare.txt       14 turns (PASS)
+====== Map hard/02_capacity_hell.txt        18 turns (PASS)
+====== Map hard/03_ultimate_challenge.txt   27 turns (PASS)
 
-====== Map hard/02_capacity_hell.txt        18 turns (Pass)
+====== Map challenger/01_the_impossible_dream.txt   43 turns (FULL MARKS)
 
-====== Map hard/03_ultimate_challenge.txt   27 turns (Pass)
+#### Only using the first two paths and Changing paths during traversal
 
-====== Map challenger/01_the_impossible_dream.txt   43 turns (Full Marks)
+====== Map 0 easy/01_linear_path.txt    4 turns (FULL MARKS)
+====== Map 1 easy/02_simple_fork.txt    4 turns (FULL MARKS)
+====== Map 2 easy/03_basic_capacity.txt 4 turns (FULL MARKS)
+
+====== Map 3 medium/01_dead_end_trap.txt    8 turns (FULL MARKS)
+====== Map 4 medium/02_circular_loop.txt    10 turns (FULL MARKS)
+====== Map 5 medium/03_priority_puzzle.txt  7 turns (PASS)
+
+====== Map 6 hard/01_maze_nightmare.txt     13 turns (FULL MARKS)
+====== Map 7 hard/02_capacity_hell.txt      11 turns (Below Optimum)
+====== Map 8 hard/03_ultimate_challenge.txt 26 turns (FULL MARKS)
+
+====== Map 9 challenger/01_the_impossible_dream.txt 43 turns (FULL MARKS)
+
+#### Only using the first two paths and Changing paths during traversal at random
+
+Map 0 easy/01_linear_path.txt : 4 turns (Full Marks)
+Map 1 easy/02_simple_fork.txt : 4 turns (Full Marks)
+Map 2 easy/03_basic_capacity.txt : 4 turns (Full Marks)
+Map 3 medium/01_dead_end_trap.txt : 8 turns (Full Marks)
+Map 4 medium/02_circular_loop.txt : 10 turns (Full Marks)
+Map 5 medium/03_priority_puzzle.txt : 6 turns (Full Marks)
+Map 6 hard/01_maze_nightmare.txt : 13 turns (Full Marks)
+Map 7 hard/02_capacity_hell.txt : 11 turns (Below Optimum)
+Map 8 hard/03_ultimate_challenge.txt : 26 turns (Full Marks)
+Map 9 challenger/01_the_impossible_dream.txt : 43 turns (Full Marks)
+
+

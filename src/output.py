@@ -36,26 +36,27 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
             return name
 
 
-def check_optimum(optinum: int, turns: int) -> Any:
-    """Check if the number of turns taken in a Graph is optimal,
-    or within the acceptable range.
+def evaluate_map(optinum: int, turns: int) -> tuple[Any, bool]:
+    """Check if the number of turns taken in a Graph passes the test.
+    The test is passed if the number of turns is equal to the optimum,
+    or within a 25% range above it. Any other result is considered a fail.
 
     Args:
         optimum:	the optimal amount of turns for a Graph.
         turns:		the amount of turns taken in a Graph.
 
     Returns:
-        a colored string comparing the turns with the optimum.
+        a colored string and a boolean, True if the turns pass the test.
     """
     t = Terminal()
     if turns < optinum:
-        return t.orange("Below Optimum")
+        return t.orange("Below Optimum"), False
     elif turns == optinum:
-        return t.green("Full Marks")
+        return t.green("Full Marks"), True
     elif turns > optinum and turns <= int(optinum * 1.25):
-        return t.blue("Pass")
+        return t.blue("Pass"), True
     else:
-        return t.red("Fail")
+        return t.red("Fail"), False
 
 
 def full_display(g: Graph) -> None:
@@ -64,4 +65,9 @@ def full_display(g: Graph) -> None:
     for i, n in enumerate(g.nodes):
         print(f"{i}: {apply_color(t, n.name, n.color)}  max: {n.max_drones}  "
               f"zone: {n.zone.value}")
+    for edge in g.edges:
+        node_a = g.nodes[edge.node_a]
+        node_b = g.nodes[edge.node_b]
+        print(f"  {apply_color(t, node_a.name, node_a.color)}-"
+              f"{apply_color(t, node_b.name, node_b.color)}")
     print()
