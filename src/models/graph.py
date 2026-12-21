@@ -72,13 +72,16 @@ class Graph(BaseModel):
         """Display the paths in the output."""
         print("Paths: ")
         for i in range(self.n_paths):
-            print(f"{self.paths[i]}  "
-                  f"Cost: {self.costs[i]}  Space: {self.spaces[i]}")
+            print("(", end='')
+            print(' -> '.join([f"{self.nodes[p].name} "
+                               f"[{self.nodes[p].max_drones}]"
+                               for p in self.paths[i]]), end='')
+            print(")")
+            print(f"  Len: {len(self.paths[i])}  Cost: {self.costs[i]}  Space: {self.spaces[i]}")
 
-    def clean_paths(self) -> None:
-        """..."""
-
-        if len(self.paths) > 2:
-            paths_reduced = [self.paths[i] for i in range(2)]
+    def clean_paths(self, limit: int) -> None:
+        """Limit the amount of paths."""
+        if len(self.paths) > limit:
+            paths_reduced = [self.paths[i] for i in range(limit)]
             self.paths = paths_reduced
-            self.n_paths = 2
+            self.n_paths = limit

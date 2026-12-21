@@ -4,6 +4,7 @@ import argparse
 import time
 import traceback
 from typing import Any
+from game import launch_game
 from src import (
     Graph, ParserError, StageException,
     get_options, evaluate_map, get_data_from_file, find_paths,
@@ -20,12 +21,10 @@ def arguments() -> argparse.Namespace:
                         between operations.
     - show-paths:   display the paths found.
     - full-graph:   display the all graph's nodes with their values.
-    - multipath:    make the drones take multiple paths.
-    - compare:      compare the output with mulipath on and off.
     - hide-drones:  do not display the drone movement in the output.
     - evaluate:     check whether the amount of turns the drone movement takes
                         is optimal or not.
-    - visual:		display the graph with networkx.
+    - visual:		display the graph with pygame.
     """
     parser = argparse.ArgumentParser()
     map_group = parser.add_mutually_exclusive_group()
@@ -35,11 +34,9 @@ def arguments() -> argparse.Namespace:
     output_group.add_argument("-v", "--verbose", action='store_true')
     output_group.add_argument("--show-paths", action='store_true')
     parser.add_argument("-g", "--full-graph", action='store_true')
-    path_group = parser.add_mutually_exclusive_group()
-    path_group.add_argument("--multipath", action='store_false')
-    path_group.add_argument("-c", "--compare", action='store_true')
     parser.add_argument("--hide-drones", action='store_true')
     parser.add_argument("-e", "--evaluate", action='store_true')
+    parser.add_argument("-l", "--limit-paths", type=int)
     parser.add_argument("--visual", action='store_true')
     return parser.parse_args()
 
@@ -99,6 +96,8 @@ def main(args: argparse.Namespace, map_file: str, optimum: int
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
         find_paths(g)
+        if args.limit_paths:
+            g.clean_paths(args.limit_paths)
         if args.full_graph:
             full_display(g)
             g.print_paths()
@@ -119,7 +118,7 @@ def main(args: argparse.Namespace, map_file: str, optimum: int
         if verbose:
             curr_time = time_passed("Movement", curr_time)
         if args.visual:
-            g.visualize()
+            launch_game(g)
     except (ParserError, StageException) as e:
         print(e)
     except OSError as e:
@@ -134,7 +133,7 @@ if __name__ == "__main__":
     args = arguments()
     try:
         if args.all:
-            results = []
+            fails: list[str] = []
             for ind, (map_file, optimum) in options.items():
                 if args.hide_drones:
                     print(f"Map {ind} {map_file} : ", end='')
@@ -143,11 +142,12 @@ if __name__ == "__main__":
                     print(f"====== Map {ind} {map_file} ======")
                     res_str, res_pass = main(args, map_file, optimum)
                     print()
-                results.append(res_pass)
-            if all(results):
-                print("\nAll tests passed.")
+                if not res_pass:
+                    fails.append(str(ind))
+            if fails:
+                print(f"\n{len(fails)} tests failed: {', '.join(fails)}.")
             else:
-                print("\nTests failed.")
+                print("\nAll tests passed.")
         else:
             map_file1, optimum1 = option_menu(options, args.map_file)
             if map_file1 and optimum1:

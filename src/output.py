@@ -1,6 +1,6 @@
 from blessed import Terminal
 from typing import Any
-from .models import Graph
+from .models import Graph, Drone
 
 
 def apply_color(term: Terminal, name: str, color: str) -> Any:
@@ -36,6 +36,46 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
             return name
 
 
+def display_drones(term: Terminal, drones: list[Drone], names: list[str],
+                   colors: list[str]) -> None:
+    """Print the drones that moved in this turn with their current node.
+    If the node is located in an edge, print its previous and next nodes.
+
+    Args:
+        term:       the initialized Terminal object.
+        drones:     the drones that moved this turn.
+        names:      the names of each node in the Graph.
+        colors:     the colors of each node in the Graph.
+    """
+    for d in drones:
+        print(f"{d}-", end='')
+        if d.curr_node != -1:
+            print(apply_color(term, names[d.curr_node],
+                              colors[d.curr_node]), end='')
+        else:
+            print(apply_color(term, f"-{names[d.prev_node]}",
+                              colors[d.prev_node]), end='')
+            print(apply_color(term, f"-{names[d.next_node]}",
+                              colors[d.next_node]), end='')
+        print(" ", end='')
+    print()
+
+
+def display_drone_paths(drones: list[Drone]) -> None:
+    """Display the path taken by each drone in the output."""
+    drone_paths = {}
+    for d in drones:
+        drone_paths.update({str(d.path_f): []})
+    for d in drones:
+        drone_paths[str(d.path_f)].append(str(d))
+    print("Paths followed:")
+    if len(drone_paths) == 1:
+        print(f"All : {list(drone_paths.keys())[0]}")
+    else:
+        for p, d_l in drone_paths.items():
+            print(", ".join([d for d in d_l]), ":", p)
+
+
 def evaluate_map(optinum: int, turns: int) -> tuple[Any, bool]:
     """Check if the number of turns taken in a Graph passes the test.
     The test is passed if the number of turns is equal to the optimum,
@@ -68,6 +108,6 @@ def full_display(g: Graph) -> None:
     for edge in g.edges:
         node_a = g.nodes[edge.node_a]
         node_b = g.nodes[edge.node_b]
-        print(f"  {apply_color(t, node_a.name, node_a.color)}-"
+        print(f"  {apply_color(t, node_a.name, node_a.color)} - "
               f"{apply_color(t, node_b.name, node_b.color)}")
     print()

@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.14.1",
     "blessed>=1.53.0",
-    "pygame-ce",
+    "pygame-ce>=2.5.8",
 ]
 
 [tool.mypy]

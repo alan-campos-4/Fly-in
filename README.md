@@ -582,20 +582,24 @@ Movement done in 0.000411 seconds
 
 ## Resources
 
+#### Documentation
+
+- [uv - documentation](https://docs.astral.sh/uv)
+- [Dijkstra's algorithm - Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
+
 #### Guides
 
 - [Introduction to Graphs in Python - GeeksforGeeks](https://www.geeksforgeeks.org/python/introduction-to-graphs-in-python/)
 - [Breadth First Search for a Graph in Python - GeeksforGeeks](https://www.geeksforgeeks.org/python/python-program-for-breadth-first-search-or-bfs-for-a-graph/)
 - [Difference Between List and Tuple in Python - GeeksforGeeks](https://www.geeksforgeeks.org/python/python-difference-between-list-and-tuple/)
 
-#### Documentation
-
-- [uv - documentation](https://docs.astral.sh/uv)
-- [Dijkstra's algorithm - Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
-
 #### Projects
 
 - [Fly-in by megyant - GitHub](https://github.com/megyant/42_Fly-in)
+
+#### Support
+
+- [Fly-In 42 Editor](https://evaristoc.github.io/flyin42-editor/)
 
 #### IA
 
@@ -608,83 +612,156 @@ The AI chatbot Claude was used to resolve incedental problems and unexpected res
 
 ## Testing
 
-#### Using all paths indiscriminately:
+#### Maps with only one path
 
-====== Map easy/01_linear_path.txt      4 turns (FULL MARKS)
-====== Map easy/02_simple_fork.txt      4 turns (FULL MARKS)
-====== Map easy/03_basic_capacity.txt   4 turns (FULL MARKS)
+Map 0 easy/01_linear_path.txt : 4 turns (FM)
+Map 1 easy/02_simple_fork.txt : 6 turns (Fail)
+Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
+Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
+Map 4 medium/02_circular_loop.txt : 10 turns (FM)
+Map 5 medium/03_priority_puzzle.txt : 8 turns (Fail)
+Map 6 hard/01_maze_nightmare.txt : 13 turns (FM)
+Map 7 hard/02_capacity_hell.txt : 16 turns (FM)
+Map 8 hard/03_ultimate_challenge.txt : 26 turns (FM)
+Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
 
-====== Map medium/01_dead_end_trap.txt      8 turns (FULL MARKS)
-====== Map medium/02_circular_loop.txt      11 turns (PASS)
-====== Map medium/03_priority_puzzle.txt    6 turns (FULL MARKS)
+### Maps with two paths and path changing
 
-====== Map hard/01_maze_nightmare.txt       14 turns (PASS)
-====== Map hard/02_capacity_hell.txt        12 turns (Below Optimum)
-====== Map hard/03_ultimate_challenge.txt   30 turns (PASS)
-
-====== Map challenger/01_the_impossible_dream.txt ======
-An error occured during drone movement:
-    D4 has been stuck in transit.
-
-#### Only using the first two paths
-
-====== Map easy/01_linear_path.txt      4 turns (FULL MARKS)
-====== Map easy/02_simple_fork.txt      4 turns (FULL MARKS)
-====== Map easy/03_basic_capacity.txt   4 turns (FULL MARKS)
-
-====== Map medium/01_dead_end_trap.txt      8 turns (FULL MARKS)
-====== Map medium/02_circular_loop.txt      11 turns (PASS)
-====== Map medium/03_priority_puzzle.txt    6 turns (FULL MARKS)
-
-====== Map hard/01_maze_nightmare.txt       14 turns (PASS)
-====== Map hard/02_capacity_hell.txt        11 turns (Below Optimum)
-====== Map hard/03_ultimate_challenge.txt   27 turns (PASS)
-
-====== Map challenger/01_the_impossible_dream.txt   43 turns (FULL MARKS)
-
-#### Only using paths that contain priority nodes and the first two paths
-
-====== Map easy/01_linear_path.txt      4 turns (FULL MARKS)
-====== Map easy/02_simple_fork.txt      4 turns (FULL MARKS)
-====== Map easy/03_basic_capacity.txt   4 turns (FULL MARKS)
-
-====== Map medium/01_dead_end_trap.txt      8 turns (FULL MARKS)
-====== Map medium/02_circular_loop.txt      11 turns (PASS)
-====== Map medium/03_priority_puzzle.txt    8 turns (Fail)
-
-====== Map hard/01_maze_nightmare.txt       14 turns (PASS)
-====== Map hard/02_capacity_hell.txt        18 turns (PASS)
-====== Map hard/03_ultimate_challenge.txt   27 turns (PASS)
-
-====== Map challenger/01_the_impossible_dream.txt   43 turns (FULL MARKS)
-
-#### Only using the first two paths and Changing paths during traversal
-
-====== Map 0 easy/01_linear_path.txt    4 turns (FULL MARKS)
-====== Map 1 easy/02_simple_fork.txt    4 turns (FULL MARKS)
-====== Map 2 easy/03_basic_capacity.txt 4 turns (FULL MARKS)
-
-====== Map 3 medium/01_dead_end_trap.txt    8 turns (FULL MARKS)
-====== Map 4 medium/02_circular_loop.txt    10 turns (FULL MARKS)
-====== Map 5 medium/03_priority_puzzle.txt  7 turns (PASS)
-
-====== Map 6 hard/01_maze_nightmare.txt     13 turns (FULL MARKS)
-====== Map 7 hard/02_capacity_hell.txt      11 turns (Below Optimum)
-====== Map 8 hard/03_ultimate_challenge.txt 26 turns (FULL MARKS)
-
-====== Map 9 challenger/01_the_impossible_dream.txt 43 turns (FULL MARKS)
-
-#### Only using the first two paths and Changing paths during traversal at random
-
-Map 0 easy/01_linear_path.txt : 4 turns (Full Marks)
-Map 1 easy/02_simple_fork.txt : 4 turns (Full Marks)
-Map 2 easy/03_basic_capacity.txt : 4 turns (Full Marks)
-Map 3 medium/01_dead_end_trap.txt : 8 turns (Full Marks)
-Map 4 medium/02_circular_loop.txt : 10 turns (Full Marks)
-Map 5 medium/03_priority_puzzle.txt : 6 turns (Full Marks)
-Map 6 hard/01_maze_nightmare.txt : 13 turns (Full Marks)
+Map 0 easy/01_linear_path.txt : 4 turns (FM)
+Map 1 easy/02_simple_fork.txt : 4 turns (FM)
+Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
+Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
+Map 4 medium/02_circular_loop.txt : 10 turns (FM)
+Map 5 medium/03_priority_puzzle.txt : 6 turns (FM)
+Map 6 hard/01_maze_nightmare.txt : 13 turns (FM)
 Map 7 hard/02_capacity_hell.txt : 11 turns (Below Optimum)
-Map 8 hard/03_ultimate_challenge.txt : 26 turns (Full Marks)
-Map 9 challenger/01_the_impossible_dream.txt : 43 turns (Full Marks)
+Map 8 hard/03_ultimate_challenge.txt : 26 turns (FM)
+Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
+
+#### Maps with more than two paths and path changing
+
+Map 0 easy/01_linear_path.txt : 4 turns (FM)
+Map 1 easy/02_simple_fork.txt : 4 turns (FM)
+Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
+Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
+Map 4 medium/02_circular_loop.txt : 10 turns (FM)
+Map 5 medium/03_priority_puzzle.txt : 6 turns (FM)
+Map 6 hard/01_maze_nightmare.txt : 12 turns (Below Optimum)
+Map 7 hard/02_capacity_hell.txt : 12 turns (Below Optimum)
+Map 8 hard/03_ultimate_challenge.txt : 27 turns (P)
+Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
+
+#### Maps with two paths that contain all priority nodes
+
+Map easy/01_linear_path.txt      4 turns (FM)
+Map easy/02_simple_fork.txt      4 turns (FM)
+Map easy/03_basic_capacity.txt   4 turns (FM)
+Map medium/01_dead_end_trap.txt      8 turns (FM)
+Map medium/02_circular_loop.txt      11 turns (P)
+Map medium/03_priority_puzzle.txt    8 turns (Fail)
+Map hard/01_maze_nightmare.txt       14 turns (P)
+Map hard/02_capacity_hell.txt        18 turns (P)
+Map hard/03_ultimate_challenge.txt   27 turns (P)
+Map challenger/01_the_impossible_dream.txt   43 turns (FM)
+
+
+
+#### Map 7 with only one path
+
+This is, seemingly, the intented output.
+
+D1-gate3 
+D1-waiting_area3 D2-gate3 
+D1-convergence D2-waiting_area3 D3-gate3 
+D1-final_bottleneck D2-convergence D3-waiting_area3 D4-gate3 
+D1-goal D2-final_bottleneck D3-convergence D4-waiting_area3 D5-gate3 
+D2-goal D3-final_bottleneck D4-convergence D5-waiting_area3 D6-gate3 
+D3-goal D4-final_bottleneck D5-convergence D6-waiting_area3 D7-gate3 
+D4-goal D5-final_bottleneck D6-convergence D7-waiting_area3 D8-gate3 
+D5-goal D6-final_bottleneck D7-convergence D8-waiting_area3 D9-gate3 
+D6-goal D7-final_bottleneck D8-convergence D9-waiting_area3 D10-gate3 
+D7-goal D8-final_bottleneck D9-convergence D10-waiting_area3 D11-gate3 
+D8-goal D9-final_bottleneck D10-convergence D11-waiting_area3 D12-gate3 
+D9-goal D10-final_bottleneck D11-convergence D12-waiting_area3 
+D10-goal D11-final_bottleneck D12-convergence 
+D11-goal D12-final_bottleneck 
+D12-goal 
+
+All : [0, 3, 6, 12, 13, 14]
+16 turns (Full Marks)
+
+#### Map 7 with two paths and path changing
+
+D1-gate3 D2-gate2 
+D1-waiting_area3 D2-waiting_area2 D3-gate3 D4-gate2 
+D1-convergence D2-priority_bypass2 D3-waiting_area3 D4-waiting_area2 D5-gate3 D6-gate2 
+D1-final_bottleneck D2-convergence D3-convergence D4-priority_bypass2 D5-waiting_area3 D6-waiting_area2 D7-gate3 D8-gate2 
+D1-goal D2-final_bottleneck D3-final_bottleneck D4-convergence D5-convergence D6-priority_bypass2 D7-waiting_area3 D8-waiting_area2 D9-gate3 D10-gate2 
+D2-goal D3-goal D4-final_bottleneck D5-final_bottleneck D6-convergence D7-convergence D8-priority_bypass2 D9-waiting_area3 D10-waiting_area2 D11-gate3 D12-gate2 
+D4-goal D5-goal D6-final_bottleneck D7-final_bottleneck D8-convergence D9-convergence D10-priority_bypass2 D11-waiting_area3 D12-waiting_area2 
+D6-goal D7-goal D8-final_bottleneck D9-final_bottleneck D10-convergence D11-convergence D12-priority_bypass2 
+D8-goal D9-goal D10-final_bottleneck D11-final_bottleneck D12-convergence 
+D10-goal D11-goal D12-final_bottleneck 
+D12-goal 
+
+D1, D3, D5, D7, D9, D11 : [0, 3, 6, 12, 13, 14]
+D2, D4, D6, D8, D10, D12 : [0, 2, 5, 11, 12, 13, 14]
+11 turns (Below Optimum)
+
+#### Map 7 with four paths, selected at random, and path changing
+
+Due to the random selection, this result is inconsistent
+
+D1-gate3 D2-gate1 D3-gate2 
+D1-waiting_area3 D2-waiting_area1 D3-waiting_area2 D4-gate3 D5-gate1 D7-gate2 
+D1-convergence D2-priority_bypass1 D3-priority_bypass2 D4-waiting_area3 D5-waiting_area1 D6-gate3 D7-waiting_area2 D8-gate1 D11-gate2 
+D1-final_bottleneck D2-priority_bypass2 D3-convergence D4-convergence D5-priority_bypass1 D6-waiting_area3 D7-priority_bypass2 D8-waiting_area1 D9-gate3 D11-waiting_area2 D12-gate2 
+D1-goal D2-convergence D3-final_bottleneck D4-final_bottleneck D5-priority_bypass2 D6-convergence D7-convergence D8-priority_bypass1 D9-waiting_area3 D10-gate3 D11-priority_bypass2 D12-waiting_area2 
+D2-final_bottleneck D3-goal D4-goal D5-convergence D6-final_bottleneck D7-final_bottleneck D8-priority_bypass2 D9-convergence D10-waiting_area3 D11-convergence D12-priority_bypass2 
+D2-goal D5-final_bottleneck D6-goal D7-goal D8-convergence D9-final_bottleneck D10-convergence D11-final_bottleneck D12-convergence 
+D5-goal D8-final_bottleneck D9-goal D10-final_bottleneck D11-goal D12-final_bottleneck 
+D8-goal D10-goal D12-goal 
+
+D1, D4, D6, D9, D10 : [0, 3, 6, 12, 13, 14]
+D2, D5, D8 : [0, 1, 4, 10, 11, 12, 13, 14]
+D3, D7, D11, D12 : [0, 2, 5, 11, 12, 13, 14]
+Total turns: 9 (Below Optimum)
+
+
+D1-gate3 D2-gate1 D4-gate2 
+D1-waiting_area3 D3-gate3 D4-waiting_area2 D5-gate2 
+D1-convergence D2-waiting_area1 D3-waiting_area3 D4-priority_bypass2 D5-waiting_area2 D6-gate3 D7-gate1 D11-gate2 
+D1-final_bottleneck D2-priority_bypass1 D3-convergence D4-convergence D5-priority_bypass2 D6-waiting_area3 D7-waiting_area1 D8-gate3 D9-gate1 D11-waiting_area2 
+D1-goal D2-priority_bypass2 D3-final_bottleneck D4-final_bottleneck D5-convergence D6-convergence D7-priority_bypass1 D8-waiting_area3 D9-gate2 D10-gate3 D11-priority_bypass2 
+D2-convergence D3-goal D4-goal D5-final_bottleneck D6-final_bottleneck D7-priority_bypass2 D8-convergence D9-waiting_area2 D10-waiting_area3 D11-convergence D12-gate3 
+D2-final_bottleneck D5-goal D6-goal D7-convergence D8-final_bottleneck D9-priority_bypass2 D10-convergence D11-final_bottleneck D12-waiting_area3 
+D2-goal D7-final_bottleneck D8-goal D9-convergence D10-final_bottleneck D11-goal D12-convergence 
+D7-goal D9-final_bottleneck D10-goal D12-final_bottleneck 
+D9-goal D12-goal 
+
+D1, D3, D6, D8, D10, D12 : [0, 3, 6, 12, 13, 14]
+D2, D7 : [0, 1, 4, 10, 11, 12, 13, 14]
+D4, D5, D11 : [0, 2, 5, 11, 12, 13, 14]
+D9 : [0, 1, 2, 5, 11, 12, 13, 14]
+Total turns: 10 (Below Optimum)
+
+
+D1-gate3 D2-gate2 D3-gate1 
+D1-waiting_area3 D2-waiting_area2 D3-gate2 D4-gate3 D5-gate1 
+D1-convergence D2-priority_bypass2 D3-waiting_area2 D4-waiting_area3 D5-waiting_area1 D6-gate3 D7-gate2 D8-gate1 
+D1-final_bottleneck D2-convergence D3-priority_bypass2 D4-convergence D5-priority_bypass1 D6-waiting_area3 D7-waiting_area2 D8-gate2 D9-gate3 D10-gate1 
+D1-goal D2-final_bottleneck D3-convergence D4-final_bottleneck D5-priority_bypass2 D6-convergence D7-priority_bypass2 D8-waiting_area2 D9-waiting_area3 D10-waiting_area1 D11-gate3 D12-gate1 
+D2-goal D3-final_bottleneck D4-goal D5-convergence D6-final_bottleneck D7-convergence D8-priority_bypass2 D9-convergence D10-priority_bypass1 D11-waiting_area3 D12-waiting_area1 
+D3-goal D5-final_bottleneck D6-goal D7-final_bottleneck D8-convergence D9-final_bottleneck D10-priority_bypass2 D11-convergence D12-priority_bypass1 
+D5-goal D7-goal D8-final_bottleneck D9-goal D10-convergence D11-final_bottleneck D12-priority_bypass2 
+D8-goal D10-final_bottleneck D11-goal D12-convergence 
+D10-goal D12-final_bottleneck 
+D12-goal 
+
+D1, D4, D6, D9, D11 : [0, 3, 6, 12, 13, 14]
+D2, D7 : [0, 2, 5, 11, 12, 13, 14]
+D3, D8 : [0, 1, 2, 5, 11, 12, 13, 14]
+D5, D10, D12 : [0, 1, 4, 10, 11, 12, 13, 14]
+Total turns: 11 (Below Optimum)
 
 

@@ -52,7 +52,7 @@ dependencies = [
 requires-dist = [
     { name = "blessed", specifier = ">=1.53.0" },
     { name = "pydantic", specifier = ">=2.14.1" },
-    { name = "pygame-ce" },
+    { name = "pygame-ce", specifier = ">=2.5.8" },
 ]
 
 [[package]]

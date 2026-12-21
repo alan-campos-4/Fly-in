@@ -2,7 +2,7 @@ from blessed import Terminal
 import random
 from .models import Graph, Node, Edge, Drone
 from .errors import MovementError
-from .output import apply_color
+from .output import display_drone_paths, display_drones
 
 
 def find_edge_to_travel(edges: list[Edge],
@@ -55,7 +55,6 @@ def try_to_move(d: Drone, nodes: list[Node], edges: list[Edge]) -> bool:
         MovementError:  if the drone cannot traverse through a restricted
             zone in 2 turns.
     """
-    # print(f"  {d} will try to travel from {d.curr_node} to {d.next_node}")
     moved = False
     next_node_av = is_node_available(nodes, d.next_node)
     # If the drone is set to arrive to a restricted node this turn,
@@ -129,31 +128,6 @@ def change_course(d: Drone, g: Graph) -> bool:
     return False
 
 
-def display_drones(term: Terminal, drones: list[Drone], names: list[str],
-                   colors: list[str]) -> None:
-    """Print the drones that moved in this turn with their current node.
-    If the node is located in an edge, print its previous and next nodes.
-
-    Args:
-        term:       the initialized Terminal object.
-        drones:     the drones that moved this turn.
-        names:      the names of each node in the Graph.
-        colors:     the colors of each node in the Graph.
-    """
-    for d in drones:
-        print(f"{d}-", end='')
-        if d.curr_node != -1:
-            print(apply_color(term, names[d.curr_node],
-                              colors[d.curr_node]), end='')
-        else:
-            print(apply_color(term, f"-{names[d.prev_node]}",
-                              colors[d.prev_node]), end='')
-            print(apply_color(term, f"-{names[d.next_node]}",
-                              colors[d.next_node]), end='')
-        print(" ", end='')
-    print()
-
-
 def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int, int]:
     """Make the drones travel through the Graph following their assigned paths.
 
@@ -169,18 +143,17 @@ def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int, int]:
         hide:       if True, not display all the drones that move each turn.
 
     Returns:
-        the number of turns taken, the total amount movements made,
-            and the amount of turns in which no drone moved.
+        the number of turns taken and the total amount movements made.
 
     Raises:
-        MovementError:  if the drones cannot move for several turns.
+        MovementError:  if the drones cannot move, or occupy the wrong zones.
     """
     nodes = g.nodes
     edges = g.edges
     n_drones = g.nb_drones
     node_names = [n.name for n in nodes]
     node_colors = [n.color for n in nodes]
-    room_to_change = len(edges) >= len(nodes)
+    room_to_change = g.n_paths > 1
 
     # Set the start node with all drones in it.
     nodes[g.start].curr_drones = n_drones
@@ -195,36 +168,35 @@ def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int, int]:
     delivered_count: int = 0
 
     while 1:
-        if verbose:
-            print(f"Turn {t}")
+        # if verbose:
+        #    print(f"Turn {t}")
         moved = []
         for d in drones:
+            drone_moved = False
             if not d.delivered:
                 if try_to_move(d, nodes, edges):
+                    drone_moved = True
+                elif room_to_change and change_course(d, g):
+                    if try_to_move(d, nodes, edges):
+                        drone_moved = True
+                if drone_moved:
                     moved.append(d)
                     moved_total += 1
                     if d.delivered:
                         delivered_count += 1
-                elif room_to_change and change_course(d, g):
-                    if verbose:
-                        print(f"{d} changed course to path {d.path_ind}")
-                    if try_to_move(d, nodes, edges):
-                        moved.append(d)
-                        moved_total += 1
-                        if d.delivered:
-                            delivered_count += 1
         if moved:
             if not hide:
                 display_drones(term, moved, node_names, node_colors)
         else:
             raise MovementError("The drones are unable to move")
+        for n in nodes:
+            if n.curr_drones > n.max_drones:
+                raise MovementError("The occupancy rules have been broken")
         if delivered_count == n_drones:
             break
         t += 1
 
     if verbose:
-        followed = []
-        for d in drones:
-            followed.append(f"{d}: {d.path_ind}")
-        print("Paths followed:", ", ".join(followed))
+        display_drone_paths(drones)
+
     return t, moved_total

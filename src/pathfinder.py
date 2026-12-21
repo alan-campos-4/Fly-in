@@ -197,6 +197,3 @@ def find_paths(g: Graph) -> None:
         # If there are no more edges, the loop ends.
         removable_edges.remove((node_a, node_b))
     g.sort_paths()
-    g.clean_paths()
-    if g.n_paths < 1:
-        raise PathFindingError("No paths available")

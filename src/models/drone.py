@@ -7,8 +7,9 @@ class Drone(BaseModel):
 
     Variables:
         ind:        the index of this drone.
-        path:       the path this drone will try to go through.
+        path:       the path this drone will is trying to go follow.
         path_ind:   the index of the path this drone is trying to follow.
+        path_f:     the path followed by the drone during traversal. 
         pos:        the position of this drone within its path.
         curr_node:  the index of the node this drone is located at.
         next_node:  the index of the node this drone will try to move
@@ -28,6 +29,7 @@ class Drone(BaseModel):
     ind: int
     path: tuple[int, ...]
     path_ind: int = Field(default=0)
+    path_f: tuple[int, ...] = []
     pos: int = Field(default=0)
     curr_node: int = Field(default=-1)
     next_node: int = Field(default=-1)
@@ -48,6 +50,7 @@ class Drone(BaseModel):
             raise ValueError("The path is too short")
         self.curr_node = self.path[self.pos]
         self.next_node = self.path[self.pos + 1]
+        self.path_f.append(self.curr_node)
         return self
 
     def move_to_next_node(self) -> None:
@@ -68,3 +71,4 @@ class Drone(BaseModel):
             self.next_node = -1
         else:
             self.next_node = self.path[self.pos + 1]
+        self.path_f.append(self.curr_node)
