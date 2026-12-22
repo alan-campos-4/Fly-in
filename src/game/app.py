@@ -1,5 +1,5 @@
 import pygame
-from src import Graph
+from src import Graph, Drone
 
 
 def transform_positions(p_values: list[int],
@@ -38,7 +38,7 @@ def transform_positions(p_values: list[int],
         return [p_center for _ in range(len(p_values))]
 
 
-def launch_game(g: Graph) -> None:
+def launch_game(g: Graph, drones: list[Drone]) -> None:
     """Launch the game."""
 
     x_values = [n.x for n in g.nodes]
@@ -60,8 +60,6 @@ def launch_game(g: Graph) -> None:
     pygame.init()
     screen = pygame.display.set_mode((x_space, y_space))
     clock = pygame.time.Clock()
-
-    delta_time = 0.1
 
     font = pygame.font.Font(None, size=25)
     radius = 50
@@ -105,7 +103,6 @@ def launch_game(g: Graph) -> None:
 
         pygame.display.flip()
 
-        delta_time = clock.tick(60) / 1000
-        delta_time = max(0.001, min(0.1, delta_time))
+        clock.tick(60)  # limits FPS to 60
 
     pygame.quit()

@@ -1,5 +1,4 @@
 from blessed import Terminal
-import random
 from pydantic import ValidationError
 from .models import Graph, Node, Edge, Drone
 from .errors import MovementError, ErrorMessage
@@ -54,7 +53,7 @@ def try_to_move(d: Drone, nodes: list[Node], edges: list[Edge]) -> bool:
 
     Raises:
         MovementError:  if the drone cannot traverse through a restricted
-            zone in 2 turns.
+                            zone in 2 turns.
     """
     moved = False
     next_node_av = is_node_available(nodes, d.next_node)
@@ -106,9 +105,6 @@ def change_course(d: Drone, g: Graph) -> bool:
     """Make a drone try to change course, i.e.: switch to a different path
     with more space for it.
 
-    Randomly select an available path and check if the drone can switch
-    to it in its current position.
-
     Args:
         d:  the Drone that will try to change course.
         g:  the Graph object.
@@ -116,10 +112,12 @@ def change_course(d: Drone, g: Graph) -> bool:
     Returns:
         True, if the drone was able to change course.
     """
-    alt_paths = [i for i in range(g.n_paths)]
-    alt_paths.remove(d.path_ind)
-    new_path_ind = random.choice(alt_paths)
+    new_path_ind = d.path_ind + 1
+    if new_path_ind == g.n_paths:
+        new_path_ind = 0
     new_path = g.paths[new_path_ind]
+    # If the node is the same at the current position in both paths
+    # and the next node in the new path is available
     if (new_path[d.pos] == d.path[d.pos] and
             is_node_available(g.nodes, new_path[d.pos + 1])):
         # Update the drone's atrributes accordingly
@@ -130,19 +128,17 @@ def change_course(d: Drone, g: Graph) -> bool:
     return False
 
 
-def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int]:
-    """Make the drones travel through the Graph following their assigned paths.
+def travel(g: Graph, drones: list[Drone], hide: bool) -> int:
+    """Make the drones travel through the Graph.
 
-    Create the list of drones from the list of drone paths, depending on
-    the value of the multipath flag.
-
-    The movement follows turn scheduling. In every turn, each drone tries
-    to move to the next node in its path. The drones that successfully move
-    are displayed in the output.
+    In every turn, each drone checks if can move of can switch paths and
+    tries to move to the next node in its path.
+    The drones that successfully move are displayed in the output.
 
     Args:
-        g:          the Graph object.
-        hide:       if True, not display all the drones that move each turn.
+        g:      the Graph object.
+        drones: the Drones that will travel through the Graph.     
+        hide:   if True, not display all the drones that move each turn.
 
     Returns:
         the number of turns taken and the total amount movements made.
@@ -157,24 +153,16 @@ def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int]:
     node_colors = [n.color for n in nodes]
     room_to_change = g.n_paths > 1
 
+    if not hide:
+        term = Terminal()
+    turn: int = 0
+    delivered_count: int = 0
+
     # Set the start node with all drones in it.
     nodes[g.start].curr_drones = n_drones
 
-    # Create the list of drones.
-    try:
-        drones = [Drone(ind=i, path=g.paths[0]) for i in range(n_drones)]
-    except ValidationError as e:
-        raise MovementError(ErrorMessage.process(e).message)
-
-    if not hide:
-        term = Terminal()
-    t: int = 1
-    moved_total: int = 0
-    delivered_count: int = 0
-
-    while 1:
-        # if verbose:
-        #    print(f"Turn {t}")
+    while delivered_count < n_drones:
+        turn += 1
         moved = []
         for d in drones:
             drone_moved = False
@@ -186,9 +174,9 @@ def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int]:
                         drone_moved = True
                 if drone_moved:
                     moved.append(d)
-                    moved_total += 1
                     if d.delivered:
                         delivered_count += 1
+            d.update_turn_tracker(turn)
         if moved:
             if not hide:
                 display_drones(term, moved, node_names, node_colors)
@@ -197,11 +185,5 @@ def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int]:
         for n in nodes:
             if n.curr_drones > n.max_drones:
                 raise MovementError("The occupancy rules have been broken")
-        if delivered_count == n_drones:
-            break
-        t += 1
 
-    if verbose:
-        display_drone_paths(drones)
-
-    return t, moved_total
+    return turn

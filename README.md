@@ -265,35 +265,31 @@ To get the shortest path, we follow these steps starting with the end as the cur
 
 #### Additional paths
 
-In order for graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
+In order for any graph to contain a path between any two nodes, the start and end nodes must have at least 1 neighbor, and the rest at least 2. If they have more, the edges between them could be removed and a path should still be possible. We call these *removable edges*, and we can use them to find alternate paths if they exist in a graph and a path has been found.
 
 We can temporarily remove one of these edges and run the BFS algorithm again to try find an alternate path. All paths found are added to the Graph, alongside their *cost* and *space*.
 - **costs**: such that costs[i] is the minimum amount of turns it would take for a drone to PASS through paths[i] (2 for restricted zones, 1 for the rest).
-- **spaces**: such that spaces[i] is the average amount of drones that can PASS through paths[i] (sum of all node's max_drones divided by the length of the path).
+- **spaces**: such that spaces[i] is the total amount of drones that can inhabit  paths[i] (sum of all its nodes' capacity).
 
-Based on these parameters, the paths are then sorted; lowest cost and highest spaces first, which will leave the list of available paths like this:
+Based on these parameters, the paths are then sorted; lowest cost and highest spaces first. Then any paths whose length is bigger than that of the shortest path are discarded.
 
 ### Movement Algorithm
 
-#### Path selection
-
-Before the drone can start moving, they must be assigned a path. This can be done with a simple loop if there is only one path or more paths than drones. In the more complex maps, we can find a few paths for a large number of drones, and it is necessary to properly distribute them.
-
-Firstly, every path is given a *limit*: an amount of drones that should be assigned; which will equal the number of drones times the path's space divided by the sum of the space of all paths. From here a loop will iterate through every drone to assing it a path, and will switch to the next path once the path's limit has been reached.
-
-If after the first loop there are drones which have not been assigned a path, we repeat it without checking for the limit, and just giving each drone a different path.
-
-At initialization, all drones are given their assigned path. Their 'current node' is set as the start of their path, and their 'next node' is the one following it.
+At initialization, all drones are assigned the first path in the list of paths found. Thanks to the sorting, this ensures they follow the best path possible.
 
 #### Turn scheduling
 
-After the paths are selected, the drones will try to fly through the Graph in turns. Every turn will follow these actions:
+After the paths are assigned, the drones will try to fly through the Graph in turns. Every turn will follow these actions:
 1. All drones, in order (D1, then D2, then D3, etc.), will try to move to their next drone; changing the values of the node and edge lists accordingly.
 2. Once all drones have tried to move, the drones who could succesfully move are represented in a new line in the output:
     - Every drone will be represented alongside the name of their new current position in the Graph.
     - If the drone is located in an edge, it will be represented alongside the two nodes connected by that edge.
 3. If no single drone has moved this turn, an error is raised and the movement stops.
 3. If there are drones that have not been delivered yet, continue to the next turn. If they have all been delivered, the movement is complete.
+
+#### Path changing
+
+...
 
 #### Movement action
 
@@ -367,57 +363,58 @@ The steps every drone takes during a turn.
 
 ### Benchmarks
 
+Every map file has an optimum, the fewest turns physically possible given the map’s topology and capacity constraints. Staying within 25% of the optimum on every map is necessary to validate the project, and meeting them all exaclty is considered a bonus.
+
 <table>
     <tr>
         <td>Difficulty</td>
         <td>Map name</td>
         <td>Optimal number of turns<br>(25% range)</td>
-        <td>Best result<br>(single path)</td>
-        <td>Best result<br>(multipath)</td>
+        <td>Best result</td>
     </tr>
     <tr>
         <td rowspan=3>easy</td>
         <td>01_linear_path.txt</td>
-        <td>4 (5)</td><td>4</td><td>4</td>
+        <td>4 (5)</td><td>4</td>
     </tr>
     <tr>
         <td>02_simple_fork.txt</td>
-        <td>4 (5)</td><td>6</td><td>5</td>
+        <td>4 (5)</td><td>4</td>
     </tr>
     <tr>
         <td>03_basic_capacity.txt</td>
-        <td>4 (5)</td><td>4</td><td>4</td>
+        <td>4 (5)</td><td>4</td>
     </tr>
     <tr>
         <td rowspan=3>medium</td>
         <td>01_dead_end_trap.txt</td>
-        <td>8 (10)</td><td>8</td><td>8</td>
+        <td>8 (10)</td><td>8</td>
     </tr>
     <tr>
         <td>02_circular_loop.txt</td>
-        <td>10 (12)</td><td>10</td><td>10</td>
+        <td>10 (12)</td><td>10</td>
     </tr>
     <tr>
         <td>03_priority_puzzle.txt</td>
-        <td>6 (7)</td><td>8</td><td>6</td>
+        <td>6 (7)</td><td>6</td>
     </tr>
     <tr>
         <td rowspan=3>hard</td>
         <td>01_maze_nightmare.txt</td>
-        <td>13 (16)</td><td>13</td><td>14</td>
+        <td>13 (16)</td><td>13</td>
     </tr>
     <tr>
         <td>02_capacity_hell.txt</td>
-        <td>16 (20)</td><td>16</td><td>13</td>
+        <td>16 (20)</td><td>16</td>
     </tr>
     <tr>
         <td>03_ultimate_challenge.txt</td>
-        <td>26 (32)</td><td>26</td><td>27</td>
+        <td>26 (32)</td><td>26</td><
     </tr>
     <tr>
         <td>challenger</td>
         <td>01_the_impossible_dream.txt</td>
-        <td>43 (54)</td><td>43</td><td>44</td>
+        <td>43 (54)</td><td>43</td>
     </tr>
 </table>
 
@@ -516,65 +513,68 @@ With the primary path done we can look for alternate paths. We find the edges (0
 - With (0,1) or (5,2) removed, the path will be the same as the first one.
 - With (0,3) or (5,4) removed, we get the alternate path `(0, 1, 2, 5, 6)`.
 
-Now we have 2 possible paths, each with their own cost and space. 
+Now we have 2 possible paths, each with their own cost and space. Since they are both the same length, they are kept.
 
 |   | Path | Cost | Space |
 |---|---|---|---|
-| 0 | (0, 3, 4, 5, 6) | 5 | 3 |
-| 1 | (0, 1, 2, 5, 6) | 6 | 3 |
+| 0 | (0, 3, 4, 5, 6) | 5 | 6 |
+| 1 | (0, 1, 2, 5, 6) | 6 | 5 |
 
-For our case, where we have 5 drones, this will produce the current assignment: 
+With these, we can start with the traversal.
 
-|   | Path | Cost | Space | Limit | Drones |
-|---|---|---|---|---|---|
-| 0 | (0, 3, 4, 5, 6) | 5 | 3 | 2 | D1, D2 |
-| 1 | (0, 1, 2, 5, 6) | 6 | 3 | 2 | D3, D4 |
+During traversal, all drones will will try to follow their assigned path. At initialization, the drones are assigned path 0.
 
-Since D5 is left after the first loop, it will be assigned to the first path.
+Since paths 0 and 1 coincide in node 0, any drone located at node 0 that cannot advance to node 3 due to occupancy rules, will try to change to path 1 and follow it instead.
 
-|   | Path | Drones |
-|---|---|---|
-| 0 | (0, 3, 4, 5, 6) | D1, D2, D5 |
-| 1 | (0, 1, 2, 5, 6) | D3, D4     |
-
-Now that all the drones have their path, we can let them fly through the Graph.
-
-These drones, following their assigned path, will produce this output:
+Our distribution will produce this output:
 ```
-D1-fast_junction D2-fast_junction D3-start--slow_path1 
-D1-fast_path D3-slow_path1 D4-start--slow_path1 D5-fast_junction 
+D1-fast_junction D2-fast_junction D3--start-slow_path1 
+D1-fast_path D3-slow_path1 D4--start-slow_path1 D5-fast_junction 
 D1-merge_point D2-fast_path D3-slow_path2 D4-slow_path1 
 D1-goal D2-merge_point D3-merge_point D4-slow_path2 D5-fast_path 
 D2-goal D3-goal D4-merge_point D5-merge_point 
 D4-goal D5-goal 
-6 turns
+6 turns (Full Marks)
 ```
 
-If we run the same map file with the verbose flag enabled, we will see the same movement result, with added information; such as the paths found and which drones they were assigned to. 
+If we run the same map file with the verbose flag enabled, we can see what happened and how more clearly. We can see the possible paths found, and which paths each drone followed to reach the end. 
 ```
 Map file: ./maps/medium/03_priority_puzzle.txt
-Graph creation done in 0.000359 seconds
-Path finding done in 0.000129 seconds
+Graph creation done in 0.000282 seconds
+Nodes:
+  0: start  max: 5  zone: normal
+  1: slow_path1  max: 1  zone: restricted
+  2: slow_path2  max: 1  zone: normal
+  3: fast_junction  max: 2  zone: priority
+  4: fast_path  max: 1  zone: priority
+  5: merge_point  max: 3  zone: normal
+  6: goal  max: 5  zone: normal
+Path finding done in 0.000112 seconds
 Paths:
-(0, 3, 4, 5, 6)  Cost: 5  Space: 3
-(0, 1, 2, 5, 6)  Cost: 6  Space: 3
-D1 will follow path 0
-D2 will follow path 0
-D3 will follow path 1
-D4 will follow path 1
-D5 will follow path 0
-
-D1-fast_junction D2-fast_junction D3-start--slow_path1 
-D1-fast_path D3-slow_path1 D4-start--slow_path1 D5-fast_junction 
+  (0 -> 3 -> 4 -> 5 -> 6)  Cost: 5  Space: 6
+  (0 -> 1 -> 2 -> 5 -> 6)  Cost: 6  Space: 5
+D1-fast_junction D2-fast_junction D3--start-slow_path1 
+D1-fast_path D3-slow_path1 D4--start-slow_path1 D5-fast_junction 
 D1-merge_point D2-fast_path D3-slow_path2 D4-slow_path1 
 D1-goal D2-merge_point D3-merge_point D4-slow_path2 D5-fast_path 
 D2-goal D3-goal D4-merge_point D5-merge_point 
 D4-goal D5-goal 
-Total turns: 6
+Paths followed:
+   D1, D2, D5 : [0, 3, 4, 5, 6]
+   D3, D4 : [0, 1, 2, 5, 6]
+Total turns: 6 (Full Marks)
 Average moves per turn: 3.6667
-Turns with no movement: 0
-Movement done in 0.000411 seconds
+Movement done in 0.033824 seconds
 ```
+
+Here is a breakdown of what happens each turn:
+
+1. D1 and D2 advance to *fast_junction*, filling it. The rest of the drones switch to path 1, but only D3 advances to the edge.
+2. D1 advances to *fast_path* and D2 waits. D3 reaches *slow_path1* and D4 advances to the edge. Since D3 is occupying *slow_path1*, D5 switches back to path 0 and advances to *fast_junction*.
+3. D1 reaches *merge_point* and D2 moves to *fast_path*. D3 advences to *slow_path2* D4 comes out of the edge to *slow_path1*. D5 cannot advance to *fast_path* because of D2.
+4. D1 arrives at the *goal*. D2 and D3 reach *merge_point*. D4 and D5 advance.
+5. D2 and D3 arrive at the *goal*. D4 and D5 advance to the *merge_point*.
+6. D4 and D4 arrive at the *goal*.
 
 
 
@@ -612,106 +612,106 @@ The AI chatbot Claude was used to resolve incedental problems and unexpected res
 
 ## Testing
 
-#### Maps with only one path
+This section contains the results of considering and testing different approaches  during the elaboration of this project, and the conclusions drawn from them.
 
-Map 0 easy/01_linear_path.txt : 4 turns (FM)
-Map 1 easy/02_simple_fork.txt : 6 turns (Fail)
-Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
-Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
-Map 4 medium/02_circular_loop.txt : 10 turns (FM)
-Map 5 medium/03_priority_puzzle.txt : 8 turns (Fail)
-Map 6 hard/01_maze_nightmare.txt : 13 turns (FM)
-Map 7 hard/02_capacity_hell.txt : 16 turns (FM)
-Map 8 hard/03_ultimate_challenge.txt : 26 turns (FM)
-Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
+### All maps against their optimums
 
-### Maps with two paths and path changing
+| Result | Meaning |
+|---|---|
+| <span style="color:green">Full Marks</span>   | Turns match the optimum exactly. |
+| <span style="color:cyan">Pass</span>          | Turns are within the optimum's range. |
+| <span style="color:orange">Below Optimum</span> | Turns are below the optimum. |
+| <span style="color:red">Fail</span>          | Turns exceed the optimum and the range. |
 
-Map 0 easy/01_linear_path.txt : 4 turns (FM)
-Map 1 easy/02_simple_fork.txt : 4 turns (FM)
-Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
-Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
-Map 4 medium/02_circular_loop.txt : 10 turns (FM)
-Map 5 medium/03_priority_puzzle.txt : 6 turns (FM)
-Map 6 hard/01_maze_nightmare.txt : 13 turns (FM)
-Map 7 hard/02_capacity_hell.txt : 11 turns (Below Optimum)
-Map 8 hard/03_ultimate_challenge.txt : 26 turns (FM)
-Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
+This initial result is obtained if we let the drones follow the first path found by the BFS algorithm with no alternates.
+```
+# Only using one path
+Map 0 : 4 turns (Full Marks)
+Map 1 : 6 turns (Fail)
+Map 2 : 4 turns (Full Marks)
+Map 3 : 8 turns (Full Marks)
+Map 4 : 10 turns (Full Marks)
+Map 5 : 8 turns (Fail)
+Map 6 : 13 turns (Full Marks)
+Map 7 : 16 turns (Pass)
+Map 8 : 26 turns (Full Marks)
+Map 9 : 43 turns (Full Marks)
+```
 
-#### Maps with more than two paths and path changing
+This approach fails for 2 maps. It, alongside the simmetrical designs of these failed maps, reinforce that multiple paths are necessary.
 
-Map 0 easy/01_linear_path.txt : 4 turns (FM)
-Map 1 easy/02_simple_fork.txt : 4 turns (FM)
-Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
-Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
-Map 4 medium/02_circular_loop.txt : 10 turns (FM)
-Map 5 medium/03_priority_puzzle.txt : 6 turns (FM)
-Map 6 hard/01_maze_nightmare.txt : 12 turns (Below Optimum)
-Map 7 hard/02_capacity_hell.txt : 12 turns (Below Optimum)
-Map 8 hard/03_ultimate_challenge.txt : 27 turns (P)
-Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
+In map 7, due to the presence of priority nodes affecting pathfinding, the first path found is not actually the shortest, but the second shortest, which makes it take one more turn that it should.
 
-#### Maps with multiple paths of the same length
+The following is the results of applying the search for alternate paths and letting the drones change to a different path if capacity allows.
+```txt
+# Multiple paths allowed and Path changing
+Map 0 : 4 turns (Full Marks)
+Map 1 : 4 turns (Full Marks)
+Map 2 : 4 turns (Full Marks)
+Map 3 : 8 turns (Full Marks)
+Map 4 : 10 turns (Full Marks)
+Map 5 : 6 turns (Full Marks)
+Map 6 : 12 turns (Below Optimum)
+Map 7 : 12 turns (Below Optimum)
+Map 8 : 27 turns (Pass)
+Map 9 : 43 turns (Full Marks)
+```
 
-Map 0 easy/01_linear_path.txt : 4 turns (FM)
-Map 1 easy/02_simple_fork.txt : 4 turns (FM)
-Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
-Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
-Map 4 medium/02_circular_loop.txt : 10 turns (FM)
-Map 5 medium/03_priority_puzzle.txt : 6 turns (FM)
-Map 6 hard/01_maze_nightmare.txt : 13 turns (FM)
-Map 7 hard/02_capacity_hell.txt : 17 turns (P)
-Map 8 hard/03_ultimate_challenge.txt : 26 turns (FM)
-Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
+This produces the best result for most maps, but fails with 2 out 3 hard maps. From here, we try to limit the paths allowed for the drones to two.
+```
+# Two paths allowed and Path changing
+Map 0 : 4 turns (Full Marks)
+Map 1 : 4 turns (Full Marks)
+Map 2 : 4 turns (Full Marks)
+Map 3 : 8 turns (Full Marks)
+Map 4 : 10 turns (Full Marks)
+Map 5 : 6 turns (Full Marks)
+Map 6 : 13 turns (Full Marks)
+Map 7 : 11 turns (Below Optimum)
+Map 8 : 26 turns (Full Marks)
+Map 9 : 43 turns (Full Marks)
+```
+
+This approach solves maps 6 and 8, but still does not work with 7. To solve this, we can try to, during pathfinding, reject any alternate path that does not have the same length as the first one.
+```
+# Multiple paths (same length as the first) and Path changing
+Map 0 : 4 turns (Full Marks)
+Map 1 : 4 turns (Full Marks)
+Map 2 : 4 turns (Full Marks)
+Map 3 : 8 turns (Full Marks)
+Map 4 : 10 turns (Full Marks)
+Map 5 : 6 turns (Full Marks)
+Map 6 : 13 turns (Full Marks)
+Map 7 : 17 turns (Pass)
+Map 8 : 26 turns (Full Marks)
+Map 9 : 43 turns (Full Marks)
+```
+
+This is results in a Pass, but not a Full Marks. From this we can conclude that alternate paths longer than the first path should not be considered.
+
+If we consider the alternate paths found throughout the maps, we can see that in maps 1 and 5 (where they are necessary) the alternate path is the same length as the first one. If we apply this rule after the pathfinding algorithm, conserve only the paths with the same length as the shortest one, we get this: 
+```
+# Multiple paths (same length as the shortest found) and Path changing
+Map 0 : 4 turns (Full Marks)
+Map 1 : 4 turns (Full Marks)
+Map 2 : 4 turns (Full Marks)
+Map 3 : 8 turns (Full Marks)
+Map 4 : 10 turns (Full Marks)
+Map 5 : 6 turns (Full Marks)
+Map 6 : 13 turns (Full Marks)
+Map 7 : 17 turns (Full Marks)
+Map 8 : 26 turns (Full Marks)
+Map 9 : 43 turns (Full Marks)
+```
 
 
 
-#### Map 7 with only one path
+### Map 7 solutions
 
-This is, seemingly, the intented output.
+Despite the subject, it is possible to solve map 7 'Capacity Hell' in under 16 turns.
+If we don't reject any of the paths found, alternate or not, and with randomly assigning a different path to drone that needs it, we obtain results like these:
 
-D1-gate3 
-D1-waiting_area3 D2-gate3 
-D1-convergence D2-waiting_area3 D3-gate3 
-D1-final_bottleneck D2-convergence D3-waiting_area3 D4-gate3 
-D1-goal D2-final_bottleneck D3-convergence D4-waiting_area3 D5-gate3 
-D2-goal D3-final_bottleneck D4-convergence D5-waiting_area3 D6-gate3 
-D3-goal D4-final_bottleneck D5-convergence D6-waiting_area3 D7-gate3 
-D4-goal D5-final_bottleneck D6-convergence D7-waiting_area3 D8-gate3 
-D5-goal D6-final_bottleneck D7-convergence D8-waiting_area3 D9-gate3 
-D6-goal D7-final_bottleneck D8-convergence D9-waiting_area3 D10-gate3 
-D7-goal D8-final_bottleneck D9-convergence D10-waiting_area3 D11-gate3 
-D8-goal D9-final_bottleneck D10-convergence D11-waiting_area3 D12-gate3 
-D9-goal D10-final_bottleneck D11-convergence D12-waiting_area3 
-D10-goal D11-final_bottleneck D12-convergence 
-D11-goal D12-final_bottleneck 
-D12-goal 
-
-All : [0, 3, 6, 12, 13, 14]
-16 turns (FM)
-
-#### Map 7 with two paths and path changing
-
-D1-gate3 D2-gate2 
-D1-waiting_area3 D2-waiting_area2 D3-gate3 D4-gate2 
-D1-convergence D2-priority_bypass2 D3-waiting_area3 D4-waiting_area2 D5-gate3 D6-gate2 
-D1-final_bottleneck D2-convergence D3-convergence D4-priority_bypass2 D5-waiting_area3 D6-waiting_area2 D7-gate3 D8-gate2 
-D1-goal D2-final_bottleneck D3-final_bottleneck D4-convergence D5-convergence D6-priority_bypass2 D7-waiting_area3 D8-waiting_area2 D9-gate3 D10-gate2 
-D2-goal D3-goal D4-final_bottleneck D5-final_bottleneck D6-convergence D7-convergence D8-priority_bypass2 D9-waiting_area3 D10-waiting_area2 D11-gate3 D12-gate2 
-D4-goal D5-goal D6-final_bottleneck D7-final_bottleneck D8-convergence D9-convergence D10-priority_bypass2 D11-waiting_area3 D12-waiting_area2 
-D6-goal D7-goal D8-final_bottleneck D9-final_bottleneck D10-convergence D11-convergence D12-priority_bypass2 
-D8-goal D9-goal D10-final_bottleneck D11-final_bottleneck D12-convergence 
-D10-goal D11-goal D12-final_bottleneck 
-D12-goal 
-
-D1, D3, D5, D7, D9, D11 : [0, 3, 6, 12, 13, 14]
-D2, D4, D6, D8, D10, D12 : [0, 2, 5, 11, 12, 13, 14]
-11 turns (Below Optimum)
-
-#### Map 7 with four paths, selected at random, and path changing
-
-Due to the random selection, this result is inconsistent
-
+```
 D1-gate3 D2-gate1 D3-gate2 
 D1-waiting_area3 D2-waiting_area1 D3-waiting_area2 D4-gate3 D5-gate1 D7-gate2 
 D1-convergence D2-priority_bypass1 D3-priority_bypass2 D4-waiting_area3 D5-waiting_area1 D6-gate3 D7-waiting_area2 D8-gate1 D11-gate2 
@@ -725,9 +725,9 @@ D8-goal D10-goal D12-goal
 D1, D4, D6, D9, D10 : [0, 3, 6, 12, 13, 14]
 D2, D5, D8 : [0, 1, 4, 10, 11, 12, 13, 14]
 D3, D7, D11, D12 : [0, 2, 5, 11, 12, 13, 14]
-Total turns: 9 (Below Optimum)
-
-
+Total turns: 9
+```
+```
 D1-gate3 D2-gate1 D4-gate2 
 D1-waiting_area3 D3-gate3 D4-waiting_area2 D5-gate2 
 D1-convergence D2-waiting_area1 D3-waiting_area3 D4-priority_bypass2 D5-waiting_area2 D6-gate3 D7-gate1 D11-gate2 
@@ -743,9 +743,9 @@ D1, D3, D6, D8, D10, D12 : [0, 3, 6, 12, 13, 14]
 D2, D7 : [0, 1, 4, 10, 11, 12, 13, 14]
 D4, D5, D11 : [0, 2, 5, 11, 12, 13, 14]
 D9 : [0, 1, 2, 5, 11, 12, 13, 14]
-Total turns: 10 (Below Optimum)
-
-
+Total turns: 10
+```
+```
 D1-gate3 D2-gate2 D3-gate1 
 D1-waiting_area3 D2-waiting_area2 D3-gate2 D4-gate3 D5-gate1 
 D1-convergence D2-priority_bypass2 D3-waiting_area2 D4-waiting_area3 D5-waiting_area1 D6-gate3 D7-gate2 D8-gate1 
@@ -762,6 +762,8 @@ D1, D4, D6, D9, D11 : [0, 3, 6, 12, 13, 14]
 D2, D7 : [0, 2, 5, 11, 12, 13, 14]
 D3, D8 : [0, 1, 2, 5, 11, 12, 13, 14]
 D5, D10, D12 : [0, 1, 4, 10, 11, 12, 13, 14]
-Total turns: 11 (Below Optimum)
+Total turns: 11
+```
 
-
+None of these examples break any established rules in the subject, but all fall under the optimum for its map.
+This is true for other maps, but this one has the largest difference between optimum (16) and lowest found (9).

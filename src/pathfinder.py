@@ -132,7 +132,7 @@ def check_edge_remove(adj_list: list[set[int]], path: tuple[int, ...],
         end:        the Graph's end node.
 
     Returns:
-        a set containing edges, as tuples of two integers, that can be removed.
+        the Graph's removable edges, as tuples of two integers.
     """
     removable = set()
     # For every node represented in the adjacency list
@@ -169,8 +169,8 @@ def find_paths(g: Graph) -> None:
     end = g.end
     size = len(g.nodes)
     adj_list = get_adjacency_list(g.edges, size, zone_values)
-    path, path_l = shortest_distance(adj_list, zone_values, start, end, size)
-    g.add_path(path, path_l)
+    path, pl = shortest_distance(adj_list, zone_values, start, end, size)
+    g.add_path(path, pl)
 
     removable_edges = check_edge_remove(adj_list, path)
     while removable_edges:

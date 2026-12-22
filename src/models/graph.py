@@ -30,7 +30,6 @@ class Graph(BaseModel):
     paths: list[tuple[int, ...]] = []
     costs: list[int] = []
     spaces: list[int] = []
-    visual: list[list[int]] = []  # REMOVE
 
     @model_validator(mode='after')
     def check_model(self) -> Self:
@@ -40,7 +39,7 @@ class Graph(BaseModel):
         return self
 
     def add_path(self, path: tuple[int, ...], path_len: int) -> None:
-        """Adds the given path to the Graph's list, and assigns
+        """Adds the given path to the Graph's list, and store 
         its costs and space."""
         cost = 0
         for p in path:
@@ -52,9 +51,8 @@ class Graph(BaseModel):
         self.costs.append(cost)
         if path_len > 2:
             space_total = 0
-            space_total = 0
             for i in range(1, path_len - 1):
-                space_total += self.nodes[i].max_drones
+                space_total += self.nodes[path[i]].max_drones
             self.spaces.append(space_total)
         else:
             self.spaces.append(self.nb_drones)
@@ -66,12 +64,13 @@ class Graph(BaseModel):
         Sort the Graph's paths by its costs and spaces.
         Then remove the paths that exceed the minimum length.
         """
-        sorted_lists = sorted(zip(self.costs, self.spaces, self.paths))
-        self.paths = [s[2] for s in sorted_lists]
-        self.costs = [s[0] for s in sorted_lists]
-        self.spaces = [s[1] for s in sorted_lists]
-        shortest_path = min(self.paths, key=len)
-        min_len = len(shortest_path)
-        paths_reduced = [p for p in self.paths if len(p) == min_len]
-        self.paths = paths_reduced
-        self.n_paths = len(paths_reduced)
+        if self.n_paths > 1:
+            sorted_lists = sorted(zip(self.costs, self.spaces, self.paths))
+            self.paths = [s[2] for s in sorted_lists]
+            self.costs = [s[0] for s in sorted_lists]
+            self.spaces = [s[1] for s in sorted_lists]
+            shortest_path = min(self.paths, key=len)
+            min_len = len(shortest_path)
+            paths_reduced = [p for p in self.paths if len(p) == min_len]
+            self.paths = paths_reduced
+            self.n_paths = len(paths_reduced)

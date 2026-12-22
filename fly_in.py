@@ -5,9 +5,10 @@ import time
 import traceback
 from typing import Any
 from src import (
-    Graph, ParserError, StageException,
-    get_options, evaluate_map, get_data_from_file, find_paths,
-    travel, launch_game, display_graph, display_paths
+    Graph, ParserError, StageException, create_drones,
+    get_options, get_data_from_file, find_paths, travel,
+    display_nodes, display_paths, display_drone_paths, evaluate_map,
+    launch_game
 )
 
 
@@ -23,7 +24,7 @@ def arguments() -> argparse.Namespace:
     - hide-drones:  do not display the drone movement in the output.
     - evaluate:     check whether the amount of turns the drone movement takes
                         is optimal or not.
-    - visual:		display the graph with pygame.
+    - visualize:	display the graph and drone movement in Pygame.
     """
     parser = argparse.ArgumentParser()
     map_group = parser.add_mutually_exclusive_group()
@@ -35,8 +36,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("-g", "--full-graph", action='store_true')
     parser.add_argument("--hide-drones", action='store_true')
     parser.add_argument("-e", "--evaluate", action='store_true')
-    parser.add_argument("-l", "--limit-paths", type=int)
-    parser.add_argument("--visual", action='store_true')
+    parser.add_argument("--visualize", action='store_true')
     return parser.parse_args()
 
 
@@ -94,34 +94,34 @@ def main(args: argparse.Namespace, map_file: str, optimum: int
         g: Graph = get_data_from_file(filename)
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
+            display_nodes(g)
         find_paths(g)
         if args.full_graph:
-            display_graph(g)
+            display_nodes(g)
             display_paths(g)
         elif args.show_paths:
             display_paths(g)
         elif verbose:
             curr_time = time_passed("Path finding", curr_time)
             display_paths(g)
-        turns, total = travel(g, args.hide_drones, verbose)
-        res_str, res_pass = evaluate_map(optimum, turns)
-        if verbose:
+        drones = create_drones(g.paths[0], g.nb_drones)
+        turns = travel(g, drones, args.hide_drones)
+        if verbose or args.evaluate:
+            res_str, res_pass = evaluate_map(optimum, turns)
             print(f"Total turns: {turns} ({res_str})")
-            print(f"Average moves per turn: {(total / turns):.4f}")
-        elif args.evaluate:
-            print(f"{turns} turns ({res_str})")
         else:
             print(f"{turns} turns")
         if verbose:
+            display_drone_paths(drones)
             curr_time = time_passed("Movement", curr_time)
-        if args.visual:
-            launch_game(g)
+        if args.visualize:
+            launch_game(g, drones)
     except (ParserError, StageException) as e:
         print(e)
     except OSError as e:
         msg = str(e).split(']')[1].strip()
         print(f"An error occured: {msg}.")
-    finally:
+    else:
         return res_str, res_pass
 
 

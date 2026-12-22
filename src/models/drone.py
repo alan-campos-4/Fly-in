@@ -21,10 +21,8 @@ class Drone(BaseModel):
         delivered:  True if this drone has arrived at the end node.
         in_transit: True if this drone is traversing a restricted zone.
         on_track:   True if this drone is following its path.
-
-    If prev_node = -1, the drone is at the start of the path.
-    If next_node = -1, the drone is at the end of the path.
-    if curr_node = -1, the drone is in transit inside an edge.
+        turn_tracker:   all the positions of this drone on each turn
+                            during traversal.
     """
     ind: int
     path: tuple[int, ...]
@@ -38,6 +36,7 @@ class Drone(BaseModel):
     delivered: bool = Field(default=False)
     in_transit: bool = Field(default=False)
     on_track: bool = Field(default=False)
+    turn_tracker: list[tuple[int, int]] = []
 
     def __str__(self) -> str:
         """Return the drone identifier string."""
@@ -51,6 +50,7 @@ class Drone(BaseModel):
         self.curr_node = self.path[self.pos]
         self.next_node = self.path[self.pos + 1]
         self.path_f.append(self.curr_node)
+        self.update_turn_tracker(0)
         return self
 
     def move_to_next_node(self) -> None:
@@ -72,3 +72,13 @@ class Drone(BaseModel):
         else:
             self.next_node = self.path[self.pos + 1]
         self.path_f.append(self.curr_node)
+
+    def update_turn_tracker(self, turn: int) -> None:
+        """Add the current state of the drone to the turn_tracker.
+        This information may be displayed or used by Pygame."""
+        self.turn_tracker.append((turn, self.curr_node))
+
+
+def create_drones(path: tuple[int, ...], size: int) -> list[Drone]:
+    """Create a list of drones based on the Graph's data."""
+    return [Drone(ind=i, path=path) for i in range(size)]

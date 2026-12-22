@@ -16,6 +16,7 @@ class ErrorMessage(Exception):
         self.message = message
 
     def __str__(self) -> str:
+        """Return the message."""
         return self.message
 
     @classmethod

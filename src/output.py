@@ -61,21 +61,6 @@ def display_drones(term: Terminal, drones: list[Drone], names: list[str],
     print()
 
 
-def display_drone_paths(drones: list[Drone]) -> None:
-    """Display the path taken by each drone in the output."""
-    drone_paths: dict[str, list[str]] = {}
-    for d in drones:
-        drone_paths.update({str(d.path_f): []})
-    for d in drones:
-        drone_paths[str(d.path_f)].append(str(d))
-    print("Paths followed:")
-    if len(drone_paths) == 1:
-        print(f"All : {list(drone_paths.keys())[0]}")
-    else:
-        for p, d_l in drone_paths.items():
-            print(", ".join([d for d in d_l]), ":", p)
-
-
 def evaluate_map(optinum: int, turns: int) -> tuple[Any, bool]:
     """Check if the number of turns taken in a Graph passes the test.
     The test is passed if the number of turns is equal to the optimum,
@@ -99,28 +84,35 @@ def evaluate_map(optinum: int, turns: int) -> tuple[Any, bool]:
         return t.red("Fail"), False
 
 
-def display_graph(g: Graph) -> None:
-    """Display all the nodes and edges in the Graph, applying colors."""
+def display_nodes(g: Graph) -> None:
+    """Display all the nodes in the Graph in the output."""
+    print("Nodes:")
     t = Terminal()
     for i, n in enumerate(g.nodes):
-        print(f"{i}: {apply_color(t, n.name, n.color)}  "
+        print(f"  {i}: {apply_color(t, n.name, n.color)}  "
               f"max: {n.max_drones}  zone: {n.zone.value}")
-    for edge in g.edges:
-        node_a = g.nodes[edge.node_a]
-        node_b = g.nodes[edge.node_b]
-        print(f"  {apply_color(t, node_a.name, node_a.color)} - "
-              f"{apply_color(t, node_b.name, node_b.color)}")
-    print()
 
 
 def display_paths(g: Graph) -> None:
-    """Display the paths in the output."""
-    print("Paths: ")
+    """Display the paths found in the output."""
+    print("Paths:")
     for i in range(g.n_paths):
-        print("(", end='')
-        print(' -> '.join([f"{g.nodes[p].name} "
-                           f"[{g.nodes[p].max_drones}]"
-                           for p in g.paths[i]]), end='')
-        print(")")
-        print(f"  Len: {len(g.paths[i])}  "
-              f"Cost: {g.costs[i]}  Space: {g.spaces[i]}")
+        print("  (", end='')
+        print(' -> '.join([f"{p}" for p in g.paths[i]]), end='')
+        print(f")  Cost: {g.costs[i]}  Space: {g.spaces[i]}")
+
+
+def display_drone_paths(drones: list[Drone]) -> None:
+    """Display the paths taken by each drone in the output."""
+    drone_paths: dict[str, list[str]] = {}
+    for d in drones:
+        path_str = str(d.path_f)
+        if path_str not in drone_paths:
+            drone_paths.update({path_str: []})
+        drone_paths[path_str].append(str(d))
+    print("Paths followed:")
+    if len(drone_paths) == 1:
+        print(f"All : {list(drone_paths.keys())[0]}")
+    else:
+        for p, d_l in drone_paths.items():
+            print("  ", ", ".join([d for d in d_l]), ":", p)
