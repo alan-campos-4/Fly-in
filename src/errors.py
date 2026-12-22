@@ -15,19 +15,22 @@ class ErrorMessage(Exception):
         """Set the error message."""
         self.message = message
 
+    def __str__(self) -> str:
+        return self.message
+
     @classmethod
-    def by_key(self, key: str, add: str | None = None) -> "ErrorMessage":
-        """Find the error message inside the json file corresponding
-        to the given identifier.
-        A string can be added to the message for clarification.
+    def from_key(self, key: str, add: str | None = None) -> "ErrorMessage":
+        """Retrieve an error message corresponding to the given identifier.
+        Some messages require an extra string for clarification, e.g.: the
+        name of the node which produced the error.
 
         Args:
             key:    the key used to identify the message in the dictionary.
-            add:    the string to place inside the message.
+            add:    the extra string to place inside the message.
 
         Returns:
-            a ErrorMessage instance with the retrieved message, or a specific
-                message if an error is found.
+            a ErrorMessage instance with the retrieved message, or a
+                specific message if an error occurs.
         """
         cwd = os.getcwd()
         try:

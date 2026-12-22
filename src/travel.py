@@ -105,6 +105,7 @@ def try_to_move(d: Drone, nodes: list[Node], edges: list[Edge]) -> bool:
 def change_course(d: Drone, g: Graph) -> bool:
     """Make a drone try to change course, i.e.: switch to a different path
     with more space for it.
+
     Randomly select an available path and check if the drone can switch
     to it in its current position.
 
@@ -129,7 +130,7 @@ def change_course(d: Drone, g: Graph) -> bool:
     return False
 
 
-def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int, int]:
+def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int]:
     """Make the drones travel through the Graph following their assigned paths.
 
     Create the list of drones from the list of drone paths, depending on

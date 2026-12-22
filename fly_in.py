@@ -4,11 +4,10 @@ import argparse
 import time
 import traceback
 from typing import Any
-from game import launch_game
 from src import (
     Graph, ParserError, StageException,
     get_options, evaluate_map, get_data_from_file, find_paths,
-    travel, full_display
+    travel, launch_game, display_graph, display_paths
 )
 
 
@@ -96,16 +95,14 @@ def main(args: argparse.Namespace, map_file: str, optimum: int
         if verbose:
             curr_time = time_passed("Graph creation", curr_time)
         find_paths(g)
-        if args.limit_paths:
-            g.clean_paths(args.limit_paths)
         if args.full_graph:
-            full_display(g)
-            g.print_paths()
+            display_graph(g)
+            display_paths(g)
         elif args.show_paths:
-            g.print_paths()
+            display_paths(g)
         elif verbose:
             curr_time = time_passed("Path finding", curr_time)
-            g.print_paths()
+            display_paths(g)
         turns, total = travel(g, args.hide_drones, verbose)
         res_str, res_pass = evaluate_map(optimum, turns)
         if verbose:
@@ -124,7 +121,7 @@ def main(args: argparse.Namespace, map_file: str, optimum: int
     except OSError as e:
         msg = str(e).split(']')[1].strip()
         print(f"An error occured: {msg}.")
-    else:
+    finally:
         return res_str, res_pass
 
 

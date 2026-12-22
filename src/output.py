@@ -63,7 +63,7 @@ def display_drones(term: Terminal, drones: list[Drone], names: list[str],
 
 def display_drone_paths(drones: list[Drone]) -> None:
     """Display the path taken by each drone in the output."""
-    drone_paths = {}
+    drone_paths: dict[str, list[str]] = {}
     for d in drones:
         drone_paths.update({str(d.path_f): []})
     for d in drones:
@@ -99,15 +99,28 @@ def evaluate_map(optinum: int, turns: int) -> tuple[Any, bool]:
         return t.red("Fail"), False
 
 
-def full_display(g: Graph) -> None:
-    """Display all the nodes in the Graph, applying colors."""
+def display_graph(g: Graph) -> None:
+    """Display all the nodes and edges in the Graph, applying colors."""
     t = Terminal()
     for i, n in enumerate(g.nodes):
-        print(f"{i}: {apply_color(t, n.name, n.color)}  max: {n.max_drones}  "
-              f"zone: {n.zone.value}")
+        print(f"{i}: {apply_color(t, n.name, n.color)}  "
+              f"max: {n.max_drones}  zone: {n.zone.value}")
     for edge in g.edges:
         node_a = g.nodes[edge.node_a]
         node_b = g.nodes[edge.node_b]
         print(f"  {apply_color(t, node_a.name, node_a.color)} - "
               f"{apply_color(t, node_b.name, node_b.color)}")
     print()
+
+
+def display_paths(g: Graph) -> None:
+    """Display the paths in the output."""
+    print("Paths: ")
+    for i in range(g.n_paths):
+        print("(", end='')
+        print(' -> '.join([f"{g.nodes[p].name} "
+                           f"[{g.nodes[p].max_drones}]"
+                           for p in g.paths[i]]), end='')
+        print(")")
+        print(f"  Len: {len(g.paths[i])}  "
+              f"Cost: {g.costs[i]}  Space: {g.spaces[i]}")

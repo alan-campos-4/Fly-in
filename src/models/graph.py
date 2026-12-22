@@ -62,26 +62,16 @@ class Graph(BaseModel):
         self.n_paths += 1
 
     def sort_paths(self) -> None:
-        """Sort the Graph's paths by its costs and spaces."""
+        """
+        Sort the Graph's paths by its costs and spaces.
+        Then remove the paths that exceed the minimum length.
+        """
         sorted_lists = sorted(zip(self.costs, self.spaces, self.paths))
         self.paths = [s[2] for s in sorted_lists]
         self.costs = [s[0] for s in sorted_lists]
         self.spaces = [s[1] for s in sorted_lists]
-
-    def print_paths(self) -> None:
-        """Display the paths in the output."""
-        print("Paths: ")
-        for i in range(self.n_paths):
-            print("(", end='')
-            print(' -> '.join([f"{self.nodes[p].name} "
-                               f"[{self.nodes[p].max_drones}]"
-                               for p in self.paths[i]]), end='')
-            print(")")
-            print(f"  Len: {len(self.paths[i])}  Cost: {self.costs[i]}  Space: {self.spaces[i]}")
-
-    def clean_paths(self, limit: int) -> None:
-        """Limit the amount of paths."""
-        if len(self.paths) > limit:
-            paths_reduced = [self.paths[i] for i in range(limit)]
-            self.paths = paths_reduced
-            self.n_paths = limit
+        shortest_path = min(self.paths, key=len)
+        min_len = len(shortest_path)
+        paths_reduced = [p for p in self.paths if len(p) == min_len]
+        self.paths = paths_reduced
+        self.n_paths = len(paths_reduced)

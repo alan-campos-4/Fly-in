@@ -9,7 +9,7 @@ class Drone(BaseModel):
         ind:        the index of this drone.
         path:       the path this drone will is trying to go follow.
         path_ind:   the index of the path this drone is trying to follow.
-        path_f:     the path followed by the drone during traversal. 
+        path_f:     the path followed by the drone during traversal.
         pos:        the position of this drone within its path.
         curr_node:  the index of the node this drone is located at.
         next_node:  the index of the node this drone will try to move
@@ -29,7 +29,7 @@ class Drone(BaseModel):
     ind: int
     path: tuple[int, ...]
     path_ind: int = Field(default=0)
-    path_f: tuple[int, ...] = []
+    path_f: list[int] = []
     pos: int = Field(default=0)
     curr_node: int = Field(default=-1)
     next_node: int = Field(default=-1)
