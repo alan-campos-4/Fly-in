@@ -51,23 +51,15 @@ def launch_game(g: Graph) -> None:
 	x_center = int(x_space / 2)
 	y_center = int(y_space / 2)
 
-	max_x = max(x_values)
-	max_y = max(y_values)
-
 	x_values_grid = transform_positions(x_values, x_space, x_center)
 	y_values_grid = transform_positions(y_values, y_space, y_center)
 
-	zone_size = (80, 80)
-
 	for i in range(len(g.nodes)):
-		g.nodes[i].x = (x_values_grid[i] )
-		g.nodes[i].y = (y_values_grid[i] - zone_size[1] / 2)
+		g.nodes[i].x = x_values_grid[i]
+		g.nodes[i].y = y_values_grid[i]
 
 	pygame.init()
-
 	screen = pygame.display.set_mode((x_space, y_space))
-
-	x = 0
 	clock = pygame.time.Clock()
 
 	delta_time = 0.1
@@ -79,19 +71,20 @@ def launch_game(g: Graph) -> None:
 	while running:
 		screen.fill((255, 255, 255))
 
+		for e in g.edges:
+			n_a = g.nodes[e.node_a]
+			n_b = g.nodes[e.node_b]
+			pygame.draw.line(screen, (0,0,0), (n_a.x, n_a.y), (n_b.x, n_b.y), 6)
+
 		for n in g.nodes:
 			pos_x = n.x
 			pos_y = n.y
-			zone_rect = zone_img.get_rect()
-			zone_rect.center = (pos_x, pos_y)
 			pygame.draw.circle(screen, n.color, (pos_x, pos_y), 50)
 			text = font.render(n.name, True, (0, 0, 0))
-			screen.blit(text, (pos_x, pos_y))
+			screen.blit(text, text.get_rect(center = (pos_x, pos_y)))
 
 		if moving:
 			x += 50 * delta_time
-
-		# screen.blit(text, (300, 100))
 
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
