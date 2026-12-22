@@ -3,39 +3,7 @@ import json
 from pydantic import ValidationError
 
 
-class ParserError(Exception):
-    """A custom exception that stores a message describing the error,
-    as well as the file and the line in which it occured.
-
-    Variables:
-        filename:   The name of the file in which the error is found.
-        linenum:    The number of the line where the error is found.
-        message:    The error message.
-    """
-    filename: str
-    linenum: int
-
-    def __init__(self, filepath: str, ln: int, msg: str) -> None:
-        """Create the ParserError, store the filename."""
-        if '/' in filepath:
-            self.filename = filepath.split('/')[-1]
-        else:
-            self.filename = filepath
-        self.linenum = ln
-        self.message = msg
-
-    def __str__(self) -> str:
-        """Return the full message to display when an error is produced."""
-        endstr = (f"An error was found in file '{self.filename}' ")
-        if self.linenum == -1:
-            endstr += "after reading the file"
-        else:
-            endstr += f"at line {self.linenum}"
-        endstr += f":\n    {self.message}."
-        return endstr
-
-
-class ParserMessage(Exception):
+class ErrorMessage(Exception):
     """A custom exception that retrieves an clear error message, either from
     an external file or Error type.
 
@@ -48,7 +16,7 @@ class ParserMessage(Exception):
         self.message = message
 
     @classmethod
-    def by_key(self, key: str, add: str | None = None) -> "ParserMessage":
+    def by_key(self, key: str, add: str | None = None) -> "ErrorMessage":
         """Find the error message inside the json file corresponding
         to the given identifier.
         A string can be added to the message for clarification.
@@ -58,7 +26,7 @@ class ParserMessage(Exception):
             add:    the string to place inside the message.
 
         Returns:
-            a ParserMessage instance with the retrieved message, or a specific
+            a ErrorMessage instance with the retrieved message, or a specific
                 message if an error is found.
         """
         cwd = os.getcwd()
@@ -75,10 +43,10 @@ class ParserMessage(Exception):
             msg = "No error message found with this key: " + str(e)
         except OSError as e:
             msg = str(e).split(']')[1].strip()
-        return ParserMessage(msg)
+        return ErrorMessage(msg)
 
     @classmethod
-    def process_error(self, exc: ValidationError) -> "ParserMessage":
+    def process(self, ve: ValidationError) -> "ErrorMessage":
         """Retrieve the error message of a Pydantic ValidationError and
         display it more clearly.
 
@@ -86,14 +54,14 @@ class ParserMessage(Exception):
         is raised by, and the content of the error object.
 
         Args:
-            exc:    the ValidationError object.
+            ve:    the ValidationError object.
 
         Returns:
-            a ParserMessage instance with the ValidationError's message.
+            a ErrorMessage instance with the ValidationError's message.
         """
         err_msg: str
         loc_str: str
-        err = exc.errors()[0]
+        err = ve.errors()[0]
         err_msg = err['msg']
         if ',' in err_msg:
             err_msg = err_msg.split(', ')[1]
@@ -101,7 +69,39 @@ class ParserMessage(Exception):
         if loc and type(loc[0]).__name__ == 'str':
             loc_str = str(loc[0])
             err_msg = "For variable '" + loc_str + "': " + err_msg
-        return ParserMessage(err_msg)
+        return ErrorMessage(err_msg)
+
+
+class ParserError(Exception):
+    """A custom exception that stores a message describing the error,
+    as well as the file and the line in which it occured.
+
+    Variables:
+        message:    The error message.
+        filename:   The name of the file in which the error is found.
+        linenum:    The number of the line where the error is found.
+    """
+    filename: str
+    linenum: int
+
+    def __init__(self, filepath: str, line_number: int, message: str) -> None:
+        """Create the ParserError, store the filename."""
+        if '/' in filepath:
+            self.filename = filepath.split('/')[-1]
+        else:
+            self.filename = filepath
+        self.linenum = line_number
+        self.message = message
+
+    def __str__(self) -> str:
+        """Return the full message to display when an error is produced."""
+        endstr = (f"An error was found in file '{self.filename}' ")
+        if self.linenum == -1:
+            endstr += "after reading the file"
+        else:
+            endstr += f"at line {self.linenum}"
+        endstr += f":\n    {self.message}."
+        return endstr
 
 
 class StageException(Exception):

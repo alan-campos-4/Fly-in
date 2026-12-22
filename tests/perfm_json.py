@@ -3,7 +3,7 @@ import json
 import sys
 
 
-class ParserMessage(Exception):
+class ErrorMessage(Exception):
     error_messages = {
         "COLON_MISS": "Invalid line format, must contain ': ' between the parameter and its value",
         "NON_VALID_TYPE": "Found non-valid type for {}",
@@ -34,11 +34,11 @@ class ParserMessage(Exception):
         self.message = message
 
     @classmethod
-    def find_key(self, key: str, value: str = None) -> "ParserMessage":
+    def find_key(self, key: str, value: str = None) -> "ErrorMessage":
         msg = self.error_messages[key]
         if "{}" in msg and value is not None:
             msg = msg.replace("{}", value)
-        return ParserMessage(msg)
+        return ErrorMessage(msg)
 
 
 class ParserGetter(Exception):
@@ -63,8 +63,8 @@ if __name__ == "__main__":
         choice = int(sys.argv[-1])
     if choice == 0:
         try:
-            raise ParserMessage.find_key('HUB_AFTER_CONN')
-        except ParserMessage as e:
+            raise ErrorMessage.find_key('HUB_AFTER_CONN')
+        except ErrorMessage as e:
             print(e.message)
     else:
         try:

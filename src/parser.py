@@ -1,7 +1,7 @@
 from typing import Any
 from pydantic import ValidationError
 from .models import Graph, Node, ZoneTypes, Edge
-from .errors import ParserError, ParserMessage
+from .errors import ParserError, ErrorMessage
 
 
 # =============================================
@@ -64,10 +64,10 @@ def check_soe_found(filedata: dict[str, Any],
         typestr:    'start' or 'end'.
 
     Raises:
-        ParserMessage:  if the given special node already exists.
+        ErrorMessage:  if the given special node already exists.
     """
     if typestr in filedata:
-        raise ParserMessage.by_key('SOE_REPEAT', typestr)
+        raise ErrorMessage.by_key('SOE_REPEAT', typestr)
     filedata.update({typestr: node_index})
 
 
@@ -84,57 +84,57 @@ def create_node(value: str, is_start: bool, is_end: bool) -> Node:
         a new node object.
 
     Raises:
-        ParserMessage: if there are any errors within the values read.
+        ErrorMessage: if there are any errors within the values read.
     """
     node_values: dict[str, Any] = {}
     try:
         basic_data, metadata = split_metadata(value)
     except ValueError:
-        raise ParserMessage.by_key('METADATA_BRACKETS')
+        raise ErrorMessage.by_key('METADATA_BRACKETS')
     try:
         nodename, x, y = basic_data.strip().split(' ')
         node_values.update({'name': nodename})
     except ValueError:
-        raise ParserMessage.by_key('HUB_DATA_SPLIT')
+        raise ErrorMessage.by_key('HUB_DATA_SPLIT')
     try:
         node_values.update({'x': int(x)})
         node_values.update({'y': int(y)})
     except ValueError:
-        raise ParserMessage.by_key('NON_VALID_TYPE', 'hub position')
+        raise ErrorMessage.by_key('NON_VALID_TYPE', 'hub position')
     if metadata:
         args = metadata.split(' ')
         for arg in args:
             try:
                 argname, argvalue = arg.split('=')
             except ValueError:
-                raise ParserMessage.by_key('METADATA_SPLIT')
+                raise ErrorMessage.by_key('METADATA_SPLIT')
             is_color = argname == 'color'
             is_zone = argname == 'zone'
             is_md = argname == 'max_drones'
             if is_color or is_zone or is_md:
                 if argname in node_values:
-                    raise ParserMessage.by_key('METADATA_REPEAT')
+                    raise ErrorMessage.by_key('METADATA_REPEAT')
                 if is_md:
                     try:
                         md = int(argvalue)
                     except ValueError:
-                        raise ParserMessage.by_key('CONV', 'max drones')
+                        raise ErrorMessage.by_key('CONV', 'max drones')
                     if is_start:
-                        raise ParserMessage.by_key('SOE_MAX_DRONES', 'start')
+                        raise ErrorMessage.by_key('SOE_MAX_DRONES', 'start')
                     if is_end:
-                        raise ParserMessage.by_key('SOE_MAX_DRONES', 'end')
+                        raise ErrorMessage.by_key('SOE_MAX_DRONES', 'end')
                     if md < 1:
-                        raise ParserMessage.by_key('INT_VAL', 'Max drones')
+                        raise ErrorMessage.by_key('INT_VAL', 'Max drones')
                     node_values.update({argname: md})
                 elif is_zone:
                     try:
                         node_values.update({argname: ZoneTypes(argvalue)})
                     except ValueError:
-                        raise ParserMessage.by_key('HUB_ZONE_CONV')
+                        raise ErrorMessage.by_key('HUB_ZONE_CONV')
                 else:
                     node_values.update({argname: argvalue})
             else:
-                raise ParserMessage.by_key('METADATA_EXTRA')
+                raise ErrorMessage.by_key('METADATA_EXTRA')
     return Node.model_validate(node_values)
 
 
@@ -154,12 +154,12 @@ def find_edge_index(node_name: str, node_list: list[Node]) -> int:
         the index of the node found.
 
     Raises:
-        ParserMessage:  if the index is not found in the list.
+        ErrorMessage:  if the index is not found in the list.
     """
     for i in range(len(node_list)):
         if node_list[i].name == node_name:
             return i
-    raise ParserMessage.by_key('NODE_NOT_FOUND', node_name)
+    raise ErrorMessage.by_key('NODE_NOT_FOUND', node_name)
 
 
 def create_edge(value: str, node_list: list[Node]) -> Edge:
@@ -173,31 +173,31 @@ def create_edge(value: str, node_list: list[Node]) -> Edge:
         a new edge object.
 
     Raises:
-        ParserMessage:  if there are any errors within the values read.
+        ErrorMessage:  if there are any errors within the values read.
     """
     link_capacity: int = 1
     try:
         basic_data, metadata = split_metadata(value)
     except ValueError:
-        raise ParserMessage.by_key('METADATA_BRACKETS')
+        raise ErrorMessage.by_key('METADATA_BRACKETS')
     try:
         node_a_name, node_b_name = basic_data.strip().split('-')
     except ValueError:
-        raise ParserMessage.by_key('EDGE_SPLIT')
+        raise ErrorMessage.by_key('EDGE_SPLIT')
     node_a_index = find_edge_index(node_a_name, node_list)
     node_b_index = find_edge_index(node_b_name, node_list)
     if metadata:
         try:
             argname, argvalue = metadata.split('=')
         except ValueError:
-            raise ParserMessage.by_key('METADATA_SPLIT')
+            raise ErrorMessage.by_key('METADATA_SPLIT')
         if argname == 'max_link_capacity':
             try:
                 link_capacity = int(argvalue)
             except ValueError:
-                raise ParserMessage.by_key('EDGE_LINK_CONV')
+                raise ErrorMessage.by_key('EDGE_LINK_CONV')
         else:
-            raise ParserMessage.by_key('METADATA_EXTRA')
+            raise ErrorMessage.by_key('METADATA_EXTRA')
     return Edge(node_a=node_a_index, node_b=node_b_index,
                 max_link_capacity=link_capacity)
 
@@ -268,7 +268,7 @@ def check_isolated_nodes(node_list: list[Node],
         edge_list:  the graph's edges.
 
     Raises:
-        ParserMessage:  if there are any isolated nodes in the graph.
+        ErrorMessage:  if there are any isolated nodes in the graph.
     """
     # All the nodes as their indexes
     all_nodes = set([i for i in range(len(node_list))])
@@ -282,7 +282,7 @@ def check_isolated_nodes(node_list: list[Node],
     # If there are missing nodes, raise the error message.
     if len(iso_nodes) > 0:
         iso_nodes_names = [node_list[i].name for i in iso_nodes]
-        raise ParserMessage.by_key('NODES_LEFT', ", ".join(iso_nodes_names))
+        raise ErrorMessage.by_key('NODES_LEFT', ", ".join(iso_nodes_names))
 
 
 # =============================================
@@ -303,7 +303,7 @@ def get_data_from_file(filepath: str) -> Graph:
         a Graph object with the data from the file.
 
     Raises:
-        FileNotFoundError:  if the file cannot be opened.
+        OSError:            if the file cannot be accessed.
         ParserError:        if the data found in the file is invalid,
                                 or there is data repeated or missing.
         ValidationError:    if the data cannot validated as a Graph.
@@ -324,29 +324,29 @@ def get_data_from_file(filepath: str) -> Graph:
                     try:
                         name, data = l.split(':')
                     except ValueError:
-                        raise ParserMessage.by_key('COLON_MISS')
+                        raise ErrorMessage.by_key('COLON_MISS')
                     if name == 'nb_drones':
                         if 'nb_drones' in filedata:
-                            raise ParserMessage.by_key('NBD_REPEAT')
+                            raise ErrorMessage.by_key('NBD_REPEAT')
                         try:
                             nb_drones = int(data)
                         except ValueError:
-                            raise ParserMessage.by_key('NON_VALID_TYPE',
+                            raise ErrorMessage.by_key('NON_VALID_TYPE',
                                                        'number of drones')
                         if nb_drones < 1:
-                            raise ParserMessage.by_key('INT_VAL',
+                            raise ErrorMessage.by_key('INT_VAL',
                                                        'Number of drones')
                         filedata.update({'nb_drones': nb_drones})
                     elif name == 'connection':
                         if not node_list:
-                            raise ParserMessage.by_key('HUB_AFTER_CONN')
+                            raise ErrorMessage.by_key('HUB_AFTER_CONN')
                         try:
                             new_edge = create_edge(data, node_list)
                         except ValidationError as e:
-                            raise ParserMessage.process_error(e)
+                            raise ErrorMessage.process(e)
                         edge_list.append(new_edge)
                         if not all_edges_unique(edge_list):
-                            raise ParserMessage.by_key('EDGE_NOT_UNIQUE')
+                            raise ErrorMessage.by_key('EDGE_NOT_UNIQUE')
                         edge_index += 1
                     else:
                         is_hub = name == 'hub'
@@ -354,42 +354,42 @@ def get_data_from_file(filepath: str) -> Graph:
                         is_eh = name == 'end_hub'
                         if is_hub or is_sh or is_eh:
                             if edge_list:
-                                raise ParserMessage.by_key('CONN_AFTER_HUB')
+                                raise ErrorMessage.by_key('CONN_AFTER_HUB')
                             try:
                                 new_node = create_node(data, is_sh, is_eh)
                             except ValidationError as e:
-                                raise ParserMessage.process_error(e)
+                                raise ErrorMessage.process(e)
                             node_list.append(new_node)
                             if not all_nodenames_unique(node_list):
-                                raise ParserMessage.by_key('NAME_NOT_UNIQUE')
+                                raise ErrorMessage.by_key('NAME_NOT_UNIQUE')
                             if not all_positions_unique(node_list):
-                                raise ParserMessage.by_key('POS_NOT_UNIQUE')
+                                raise ErrorMessage.by_key('POS_NOT_UNIQUE')
                             if is_sh:
                                 check_soe_found(filedata, node_index, 'start')
                             if is_eh:
                                 check_soe_found(filedata, node_index, 'end')
                             node_index += 1
                         else:
-                            raise ParserMessage.by_key('LINE_NOT_VALID')
-                except ParserMessage as e:
-                    raise ParserError(filepath, linenum, e.message)
+                            raise ErrorMessage.by_key('LINE_NOT_VALID')
+                except ErrorMessage as e:
+                    raise ParserError(filepath, linenum, e)
     try:
         if not node_list:
-            raise ParserMessage.by_key('NODES_MISS')
+            raise ErrorMessage.by_key('NODES_MISS')
         if not edge_list:
-            raise ParserMessage.by_key('EDGES_MISS')
+            raise ErrorMessage.by_key('EDGES_MISS')
         if 'start' not in filedata:
-            raise ParserMessage.by_key('START_MISS')
+            raise ErrorMessage.by_key('START_MISS')
         if 'end' not in filedata:
-            raise ParserMessage.by_key('END_MISS')
+            raise ErrorMessage.by_key('END_MISS')
         check_isolated_nodes(node_list, edge_list)
-    except ParserMessage as e:
-        raise ParserError(filepath, -1, e.message)
+    except ErrorMessage as e:
+        raise ParserError(filepath, -1, e)
     filedata.update({'nodes': node_list})
     filedata.update({'edges': edge_list})
     try:
         g = Graph.model_validate(filedata)
     except ValidationError as exc:
-        pm = ParserMessage.process_error(exc)
-        raise ParserError(filepath, -1, pm.message)
-    return g
+        raise ParserError(filepath, -1, ErrorMessage.process(exc))
+    else:
+        return g

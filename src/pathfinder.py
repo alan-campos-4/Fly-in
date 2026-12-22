@@ -185,7 +185,7 @@ def find_paths(g: Graph) -> None:
         try:
             new_path, npl = shortest_distance(adj_list, zone_values,
                                               start, end, size)
-            if new_path not in g.paths and npl <= size:
+            if new_path not in g.paths and npl <= size and npl == path_l:
                 g.add_path(new_path, npl)
         except PathFindingError:
             pass

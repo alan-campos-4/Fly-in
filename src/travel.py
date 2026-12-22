@@ -1,7 +1,8 @@
 from blessed import Terminal
 import random
+from pydantic import ValidationError
 from .models import Graph, Node, Edge, Drone
-from .errors import MovementError
+from .errors import MovementError, ErrorMessage
 from .output import display_drone_paths, display_drones
 
 
@@ -159,7 +160,10 @@ def travel(g: Graph, hide: bool, verbose: bool) -> tuple[int, int, int]:
     nodes[g.start].curr_drones = n_drones
 
     # Create the list of drones.
-    drones = [Drone(ind=i, path=g.paths[0]) for i in range(n_drones)]
+    try:
+        drones = [Drone(ind=i, path=g.paths[0]) for i in range(n_drones)]
+    except ValidationError as e:
+        raise MovementError(ErrorMessage.process(e).message)
 
     if not hide:
         term = Terminal()

@@ -106,7 +106,7 @@ The program receives a map file from the `maps/` folder and tries to parse it. I
 
 #### Parsing Error Handling
 
-All errors found during file parsing will be handled by a *ParserError* and *ParserMessage*. The latter will retrieve an message explaining the error, and the former will display the message and at what point in the file it occured. A *ParserMessage*'s message will be either processed from a pydantic ValidationError, or taken from the `data/messages.json` file's list of predefined error messages.
+All errors found during file parsing will be handled by a *ParserError* and *ErrorMessage*. The latter will retrieve an message explaining the error, and the former will display the message and at what point in the file it occured. A *ErrorMessage*'s message will be either processed from a pydantic ValidationError, or taken from the `data/messages.json` file's list of predefined error messages.
 
 **ParserError**
 
@@ -116,13 +116,13 @@ All errors found during file parsing will be handled by a *ParserError* and *Par
 | linenum  | str | the number of the line where the error is found. |
 | message  | str | the error message. |
 
-**ParserMessage**
+**ErrorMessage**
 
 |  |  |  |
 |--|--|--|
 | message | str | the message that will be displayed for a given error. |
 | by_key()        | def | Load the json file containing the error messages, try to find one with the key, and store it. |
-| process_error() | def | Retrieve the error message of a Pydantic ValidationError and display it more clearly. |
+| process() | def | Retrieve the error message of a Pydantic ValidationError and display it more clearly. |
 
 For example, the line:
 ```txt
@@ -130,16 +130,16 @@ connection: fast_path1-merge_point
 ```
 contains the name of a non-existant node, so this exception will be raised
 ```python
-raise ParserMessage.by_key('NODE_NOT_FOUND', node_name)  # node_name = 'fast_path1'
+raise ErrorMessage.by_key('NODE_NOT_FOUND', node_name)  # node_name = 'fast_path1'
 ```
 which will retrieve the error message:
 ```json
 "NODE_NOT_FOUND": "Node with name {} could not be found",
 ```
 
-The ParserMessage will be caught by:
+The ErrorMessage will be caught by:
 ```python
-except ParserMessage as e:
+except ErrorMessage as e:
     raise ParserError(filepath, linenum, e.message)
 ```
 which will caught in the `main()` function, resulting in this final display:
@@ -651,18 +651,18 @@ Map 7 hard/02_capacity_hell.txt : 12 turns (Below Optimum)
 Map 8 hard/03_ultimate_challenge.txt : 27 turns (P)
 Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
 
-#### Maps with two paths that contain all priority nodes
+#### Maps with multiple paths of the same length
 
-Map easy/01_linear_path.txt      4 turns (FM)
-Map easy/02_simple_fork.txt      4 turns (FM)
-Map easy/03_basic_capacity.txt   4 turns (FM)
-Map medium/01_dead_end_trap.txt      8 turns (FM)
-Map medium/02_circular_loop.txt      11 turns (P)
-Map medium/03_priority_puzzle.txt    8 turns (Fail)
-Map hard/01_maze_nightmare.txt       14 turns (P)
-Map hard/02_capacity_hell.txt        18 turns (P)
-Map hard/03_ultimate_challenge.txt   27 turns (P)
-Map challenger/01_the_impossible_dream.txt   43 turns (FM)
+Map 0 easy/01_linear_path.txt : 4 turns (FM)
+Map 1 easy/02_simple_fork.txt : 4 turns (FM)
+Map 2 easy/03_basic_capacity.txt : 4 turns (FM)
+Map 3 medium/01_dead_end_trap.txt : 8 turns (FM)
+Map 4 medium/02_circular_loop.txt : 10 turns (FM)
+Map 5 medium/03_priority_puzzle.txt : 6 turns (FM)
+Map 6 hard/01_maze_nightmare.txt : 13 turns (FM)
+Map 7 hard/02_capacity_hell.txt : 17 turns (P)
+Map 8 hard/03_ultimate_challenge.txt : 26 turns (FM)
+Map 9 challenger/01_the_impossible_dream.txt : 43 turns (FM)
 
 
 
@@ -688,7 +688,7 @@ D11-goal D12-final_bottleneck
 D12-goal 
 
 All : [0, 3, 6, 12, 13, 14]
-16 turns (Full Marks)
+16 turns (FM)
 
 #### Map 7 with two paths and path changing
 
