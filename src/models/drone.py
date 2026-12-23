@@ -36,7 +36,7 @@ class Drone(BaseModel):
     delivered: bool = Field(default=False)
     in_transit: bool = Field(default=False)
     on_track: bool = Field(default=False)
-    turn_tracker: list[tuple[int, int]] = []
+    turn_tracker: dict[int, int] = {}
 
     def __str__(self) -> str:
         """Return the drone identifier string."""
@@ -74,9 +74,8 @@ class Drone(BaseModel):
         self.path_f.append(self.curr_node)
 
     def update_turn_tracker(self, turn: int) -> None:
-        """Add the current state of the drone to the turn_tracker.
-        This information may be displayed or used by Pygame."""
-        self.turn_tracker.append((turn, self.curr_node))
+        """Add the current state of the drone to the turn_tracker."""
+        self.turn_tracker.update({turn: self.curr_node})
 
 
 def create_drones(path: tuple[int, ...], size: int) -> list[Drone]:

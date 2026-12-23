@@ -1,8 +1,7 @@
 from blessed import Terminal
-from pydantic import ValidationError
 from .models import Graph, Node, Edge, Drone
-from .errors import MovementError, ErrorMessage
-from .output import display_drone_paths, display_drones
+from .errors import MovementError
+from .output import display_drones
 
 
 def find_edge_to_travel(edges: list[Edge],
@@ -137,7 +136,7 @@ def travel(g: Graph, drones: list[Drone], hide: bool) -> int:
 
     Args:
         g:      the Graph object.
-        drones: the Drones that will travel through the Graph.     
+        drones: the Drones that will travel through the Graph.
         hide:   if True, not display all the drones that move each turn.
 
     Returns:

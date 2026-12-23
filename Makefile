@@ -35,14 +35,14 @@ clean:
 	@echo $(RED)"Directory cleared."$(END)
 
 lint:
-	@-flake8 . --exclude .git,.mypy_cache,.venv,__pycache__,tests
-	@-mypy . --warn-return-any --warn-unused-ignores \
+	@-uv run flake8 . --exclude .git,.mypy_cache,.venv,__pycache__,tests
+	@-uv run mypy . --warn-return-any --warn-unused-ignores \
 		--ignore-missing-imports --disallow-untyped-defs \
 		--check-untyped-defs
 
 lint-strict:
-	@-flake8 . --exclude .git,.mypy_cache,.venv,__pycache__,tests
-	@-mypy . --strict --warn-return-any --warn-unused-ignores \
+	@-uv run flake8 . --exclude .git,.mypy_cache,.venv,__pycache__,tests
+	@-uv run mypy . --strict --warn-return-any --warn-unused-ignores \
 		--ignore-missing-imports --disallow-untyped-defs \
 		--check-untyped-defs
 

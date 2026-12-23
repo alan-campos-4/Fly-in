@@ -1,4 +1,4 @@
-from .models import Graph, Drone, create_drones
+from .models import Graph, Node, Drone, create_drones
 from .game import launch_game
 from .errors import ParserError, StageException
 from .parser import get_options, get_data_from_file
@@ -12,7 +12,7 @@ from .output import (
 __all__ = [
     'Graph', 'ParserError', 'StageException', 'create_drones',
     'get_options', 'get_data_from_file', 'find_paths', 'travel',
-    'display_nodes', 'display_paths', 'evaluate_map',
+    'display_nodes', 'display_paths', 'display_drone_paths', 'evaluate_map',
     'launch_game',
-    'display_drones', 'Drone'
+    'display_drones', 'Drone', 'Node'
 ]

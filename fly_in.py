@@ -3,7 +3,6 @@
 import argparse
 import time
 import traceback
-from typing import Any
 from src import (
     Graph, ParserError, StageException, create_drones,
     get_options, get_data_from_file, find_paths, travel,
@@ -80,8 +79,7 @@ def time_passed(msg: str, prev_time: float) -> float:
     return curr_time
 
 
-def main(args: argparse.Namespace, map_file: str, optimum: int
-         ) -> tuple[Any, bool]:
+def main(args: argparse.Namespace, map_file: str, optimum: int) -> None:
     """The main function. Runs the program for a given file and returns
     the result of the evaluation."""
 
@@ -115,14 +113,12 @@ def main(args: argparse.Namespace, map_file: str, optimum: int
             display_drone_paths(drones)
             curr_time = time_passed("Movement", curr_time)
         if args.visualize:
-            launch_game(g, drones)
+            launch_game(g, drones, turns)
     except (ParserError, StageException) as e:
         print(e)
     except OSError as e:
         msg = str(e).split(']')[1].strip()
         print(f"An error occured: {msg}.")
-    else:
-        return res_str, res_pass
 
 
 if __name__ == "__main__":
@@ -130,21 +126,14 @@ if __name__ == "__main__":
     args = arguments()
     try:
         if args.all:
-            fails: list[str] = []
             for ind, (map_file, optimum) in options.items():
                 if args.hide_drones:
                     print(f"Map {ind} {map_file} : ", end='')
-                    res_str, res_pass = main(args, map_file, optimum)
+                    main(args, map_file, optimum)
                 else:
                     print(f"====== Map {ind} {map_file} ======")
-                    res_str, res_pass = main(args, map_file, optimum)
+                    main(args, map_file, optimum)
                     print()
-                if not res_pass:
-                    fails.append(str(ind))
-            if fails:
-                print(f"\n{len(fails)} tests failed: {', '.join(fails)}.")
-            else:
-                print("\nAll tests passed.")
         else:
             map_file1, optimum1 = option_menu(options, args.map_file)
             if map_file1 and optimum1:

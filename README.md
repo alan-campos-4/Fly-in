@@ -14,6 +14,7 @@
     - [Structure](#structure)
     - [File Parsing](#file-parsing)
     - [Program Ouput](#program-ouput)
+    - [Pygame Representation](#pygame-representation)
 2. [Intructions](#instructions)
     - [Commands](#commands)
     - [Map Files](#map-files)
@@ -168,6 +169,10 @@ D1-fast_path D2-fast_junction D3-slow_path1
 ```
 We can observe there are nodes whose output indicates they are between two nodes, such as D3 in the 1st turn. This is because the node it is travelling towards, *slow_path1* in this case, is a restricted area.
 
+### Pygame representation
+
+####### TODO #######
+
 
 
 
@@ -193,6 +198,8 @@ The command has the following flags:
     -e, --evaluate      Check that the program follows the optimal number of turns.
     -v, --verbose       Show the verbose output.
 
+####### TODO #######
+
 Examples
 ```bash
 make run ARGS="--map-file 0"
@@ -202,6 +209,7 @@ make run ARGS="-v --all -e"
 
 #### Verbose output
 
+####### TODO #######
 ```
 D1-fast_junction D3--start-slow_path1
 D1-fast_path D2-fast_junction D3-slow_path1
@@ -289,7 +297,7 @@ After the paths are assigned, the drones will try to fly through the Graph in tu
 
 #### Path changing
 
-...
+####### TODO #######
 
 #### Movement action
 

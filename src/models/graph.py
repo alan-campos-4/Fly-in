@@ -39,7 +39,7 @@ class Graph(BaseModel):
         return self
 
     def add_path(self, path: tuple[int, ...], path_len: int) -> None:
-        """Adds the given path to the Graph's list, and store 
+        """Adds the given path to the Graph's list, and store
         its costs and space."""
         cost = 0
         for p in path:

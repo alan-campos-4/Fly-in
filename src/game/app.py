@@ -1,105 +1,98 @@
 import pygame
+from .draw import draw_edge, draw_node, render_wrapped_text
+from .transform import transform_positions, transform_radius, adjust_values
 from src import Graph, Drone
 
 
-def transform_positions(p_values: list[int],
-                        p_space: int, p_center: int) -> list[int]:
-    """Transform the position values for nodes to match the size of
-    a dimension (x or y), i.e.: to distribute them across the screen.
-
-    Args:
-        p_values:	the original position values.
-        p_space:	the size of the dimension.
-        p_center:	the center of the dimension.
-
-    Returns:
-        the new positions to match the size of the dimension,
-            with margins applied.
-
-    0 1 2 3		300
-
-    150 250 350 450
-
-    150+0*100 150+1*100 150+2*100
-    """
-    while not all(p >= 0 for p in p_values):
-        p_val_temp = [p + 1 for p in p_values]
-        p_values = p_val_temp
-    size = len(set(p_values)) - 1
-    if size > 0:
-        separate = 150
-        space = separate * size
-        while space > p_space:
-            separate -= 20
-            space = separate * size
-        start = int(p_center - (space / 2))
-        return [start + v * separate for v in p_values]
-    else:
-        return [p_center for _ in range(len(p_values))]
-
-
-def launch_game(g: Graph, drones: list[Drone]) -> None:
+def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
     """Launch the game."""
 
-    x_values = [n.x for n in g.nodes]
-    y_values = [n.y for n in g.nodes]
+    x_size = 1500
+    y_size = 900
 
-    x_space = 1500
-    y_space = 1000
+    nodes = g.nodes
+    adjust_values(nodes)
+    n_drones = len(drones)
 
-    x_center = int(x_space / 2)
-    y_center = int(y_space / 2)
 
-    x_values_grid = transform_positions(x_values, x_space, x_center)
-    y_values_grid = transform_positions(y_values, y_space, y_center)
+    x_set_size = max([n.x for n in nodes]) + 1
+    y_set_size = max([n.y for n in nodes]) + 1
 
-    for i in range(len(g.nodes)):
-        g.nodes[i].x = x_values_grid[i]
-        g.nodes[i].y = y_values_grid[i]
+    x_center = int(x_size / 2)
+    y_center = int(y_size / 2)
+
+    x_eq_points = transform_positions(x_size, x_center, x_set_size)
+    y_eq_points = transform_positions(y_size, y_center, y_set_size)
+
+    for n in nodes:
+        n.x = int(x_eq_points[n.x])
+        n.y = int(y_eq_points[n.y])
 
     pygame.init()
-    screen = pygame.display.set_mode((x_space, y_space))
+    screen = pygame.display.set_mode((x_size, y_size))
     clock = pygame.time.Clock()
 
-    font = pygame.font.Font(None, size=25)
-    radius = 50
-    color_black = (0, 0, 0)
-    color_white = (255, 255, 255)
+    if x_set_size > 15 or y_set_size > 15:
+        node_font_size = 25 - int(max(x_set_size, y_set_size) / 2)
+    else:
+        node_font_size = 25
+    node_font = pygame.font.Font(None, size=node_font_size)
+    turn_font = pygame.font.Font(None, size=50)
+    text_color = 'black'
+    bg_color = 'white'
 
-    moving = False
-    x = 0.0
+    turn_count = 0
 
     running = True
     while running:
-        screen.fill(color_white)
+        screen.fill(bg_color)
 
         for e in g.edges:
-            n_a = g.nodes[e.node_a]
-            n_b = g.nodes[e.node_b]
-            pygame.draw.line(screen, color_black,
-                             (n_a.x, n_a.y), (n_b.x, n_b.y), 6)
+            node_a = nodes[e.node_a]
+            node_b = nodes[e.node_b]
+            draw_edge(screen, node_a.x, node_a.y, node_b.x, node_b.y,
+                      text_color)
 
-        for n in g.nodes:
-            pos_x = n.x
-            pos_y = n.y
-            pygame.draw.circle(screen, n.color, (pos_x, pos_y), radius)
-            text = font.render(n.name, True, color_black)
-            text_rect = text.get_rect()
-            text_rect.center = (pos_x, pos_y)
-            screen.blit(text, text_rect)
+        for n in nodes:
+            px = n.x
+            py = n.y
+            col = n.color
+            radius = transform_radius(x_set_size, y_set_size)
+            text_area = radius * 2 - 20
+            if col == 'rainbow':
+                draw_node(screen, px, py, 'red', radius)
+                draw_node(screen, px, py, 'orange', int(radius * 0.8))
+                draw_node(screen, px, py, 'yellow', int(radius * 0.6))
+                draw_node(screen, px, py, 'green', int(radius * 0.4))
+            else:
+                draw_node(screen,  px, py, col, radius)
+            if col == 'black':
+                render_wrapped_text(screen, px, py, n.name, node_font,
+                                    'white', text_area)
+            else:
+                render_wrapped_text(screen, px, py, n.name, node_font,
+                                    text_color, text_area)
 
-        if moving:
-            x += 50 * delta_time
+        turn_info = ""
+        for d in drones:
+            current_pos = d.turn_tracker[turn_count]
+            turn_info += f"{d}-{nodes[current_pos].name} "
+        turn_text = turn_font.render(f"Turn {turn_count}", True, text_color)
+        turn_text1 = node_font.render(f"{turn_info}", True, text_color)
+        screen.blit(turn_text, (10, 10))
+        screen.blit(turn_text1, (10, 30))
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            # Modify the turn counter when -> or <- is pressed.
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_d:
-                    moving = True
-            if event.type == pygame.KEYUP:
-                if event.key == pygame.K_d:
-                    moving = False
+                if event.key == pygame.K_RIGHT:
+                    if turn_count < max_turns:
+                        turn_count += 1
+                if event.key == pygame.K_LEFT:
+                    if turn_count > 0:
+                        turn_count -= 1
 
         pygame.display.flip()
 
