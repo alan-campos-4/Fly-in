@@ -2,7 +2,7 @@ import pygame
 from typing import Any
 
 
-def draw_edge(screen: pygame.Surface, a_x: int, a_y: int, b_x: int, b_y: int,
+def draw_edge(screen: pygame.Surface, a: tuple[int, int], b: tuple[int, int],
               color: str) -> Any:
     """Draw an line, representing an edge, across the screen.
 
@@ -11,7 +11,7 @@ def draw_edge(screen: pygame.Surface, a_x: int, a_y: int, b_x: int, b_y: int,
         b_x, b_y:   The coordinates of the end of the line.
         color:      The color the line will have.
     """
-    pygame.draw.line(screen, color, (a_x, a_y), (b_x, b_y), 6)
+    pygame.draw.line(screen, color, (a[0], a[1]), (b[0], b[1]), 6)
     return screen
 
 
@@ -63,25 +63,6 @@ def wrap_text(text: str, font: pygame.Font, width: int) -> list[str]:
         return [text]
     return wrapped_lines
 
-"""
-    for line in text_lines:
-        # Get the leftmost space ignoring leading whitespace
-        start = len(line) - len(line.lstrip())
-        start = line.index(' ', start)
-        while start + 1 < len(line):
-            # Get the next potential splitting point
-            next = line.index(' ', start + 1)
-            if font.size(line[:next])[0] <= width:
-                start = next
-            else:
-                wrapped_lines.append(line[:start])
-                line = line[start+1:]
-                start = line.index(' ')
-        line = line[:-1]
-        if line:
-            wrapped_lines.append(line)
-    return wrapped_lines
-"""
 
 def render_wrapped_text(screen: pygame.Surface, px: int, py: int,
                         text: str, font: pygame.Font, color: str,

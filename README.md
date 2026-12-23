@@ -24,6 +24,8 @@
     - [Benchmarks](#benchmarks)
 4. [Example](#example-program)
 5. [Resources](#resources)
+6. [Testing](#testing)
+7. [TODO](#todo)
 
 
 
@@ -171,7 +173,7 @@ We can observe there are nodes whose output indicates they are between two nodes
 
 ### Pygame representation
 
-####### TODO #######
+...
 
 
 
@@ -197,8 +199,7 @@ The command has the following flags:
     -a, --all           Run the program with all available map files.
     -e, --evaluate      Check that the program follows the optimal number of turns.
     -v, --verbose       Show the verbose output.
-
-####### TODO #######
+...
 
 Examples
 ```bash
@@ -209,7 +210,7 @@ make run ARGS="-v --all -e"
 
 #### Verbose output
 
-####### TODO #######
+...
 ```
 D1-fast_junction D3--start-slow_path1
 D1-fast_path D2-fast_junction D3-slow_path1
@@ -775,3 +776,14 @@ Total turns: 11
 
 None of these examples break any established rules in the subject, but all fall under the optimum for its map.
 This is true for other maps, but this one has the largest difference between optimum (16) and lowest found (9).
+
+
+## TODO
+
+- README: regular output vs verbose output
+- README: cli flags
+- README: Pygame Representation
+- Pygame: make node radius scale with size
+- Pygame: make font size scale with size
+- Pygame: upgrade text wrapping
+- Pygame: get parameters from file

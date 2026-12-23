@@ -1,35 +1,30 @@
 import pygame
 from .draw import draw_edge, draw_node, render_wrapped_text
-from .transform import transform_positions, transform_radius, adjust_values
-from src import Graph, Drone
-
+from .transform import get_node_positions, transform_radius, adjust_values, get_middle_point
+from .parameters import Parameters
+from src.models import Graph, Drone
 
 def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
     """Launch the game."""
 
-    x_size = 1500
-    y_size = 900
-
     nodes = g.nodes
     adjust_values(nodes)
-    n_drones = len(drones)
-
-
     x_set_size = max([n.x for n in nodes]) + 1
     y_set_size = max([n.y for n in nodes]) + 1
 
-    x_center = int(x_size / 2)
-    y_center = int(y_size / 2)
+    p = Parameters(screen_size=(1500, 900), grid_size=(x_set_size, y_set_size))
 
-    x_eq_points = transform_positions(x_size, x_center, x_set_size)
-    y_eq_points = transform_positions(y_size, y_center, y_set_size)
+    n_drones = len(drones)
+
+    x_eq_points = get_node_positions(p, 0)
+    y_eq_points = get_node_positions(p, 1)
 
     for n in nodes:
         n.x = int(x_eq_points[n.x])
         n.y = int(y_eq_points[n.y])
 
     pygame.init()
-    screen = pygame.display.set_mode((x_size, y_size))
+    screen = pygame.display.set_mode(p.screen_size)
     clock = pygame.time.Clock()
 
     if x_set_size > 15 or y_set_size > 15:
@@ -38,9 +33,9 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
         node_font_size = 25
     node_font = pygame.font.Font(None, size=node_font_size)
     turn_font = pygame.font.Font(None, size=50)
+    drone_img = pygame.image.load('assets/drone.svg')
     text_color = 'black'
     bg_color = 'white'
-
     turn_count = 0
 
     running = True
@@ -48,10 +43,9 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
         screen.fill(bg_color)
 
         for e in g.edges:
-            node_a = nodes[e.node_a]
-            node_b = nodes[e.node_b]
-            draw_edge(screen, node_a.x, node_a.y, node_b.x, node_b.y,
-                      text_color)
+            na = nodes[e.node_a]
+            nb = nodes[e.node_b]
+            draw_edge(screen, na.get_pos(), nb.get_pos(), text_color)
 
         for n in nodes:
             px = n.x
@@ -73,14 +67,29 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
                 render_wrapped_text(screen, px, py, n.name, node_font,
                                     text_color, text_area)
 
-        turn_info = ""
         for d in drones:
             current_pos = d.turn_tracker[turn_count]
-            turn_info += f"{d}-{nodes[current_pos].name} "
+            if current_pos == -1:
+                prev_pos = d.turn_tracker[turn_count - 1]
+                next_pos = d.turn_tracker[turn_count + 1]
+                prev_c = nodes[prev_pos].get_pos()
+                next_c = nodes[next_pos].get_pos()
+                print(prev_pos, "...", next_pos)
+                x, y = get_middle_point(next_c, prev_c)
+            else:
+                x, y = nodes[current_pos].get_pos()
+            print(d, x, y)
+
+            drone_text = node_font.render(f"{d}", True, 'white')
+            drone_text_r = drone_text.get_rect()
+            drone_img_r = drone_img.get_rect()
+            drone_text_r.center = (x, y)
+            drone_img_r.center = (x, y)
+            screen.blit(drone_img, drone_img_r)
+            screen.blit(drone_text, drone_text_r)
+
         turn_text = turn_font.render(f"Turn {turn_count}", True, text_color)
-        turn_text1 = node_font.render(f"{turn_info}", True, text_color)
         screen.blit(turn_text, (10, 10))
-        screen.blit(turn_text1, (10, 30))
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -93,6 +102,8 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
                 if event.key == pygame.K_LEFT:
                     if turn_count > 0:
                         turn_count -= 1
+                if event.key == pygame.K_q:
+                    running = False
 
         pygame.display.flip()
 

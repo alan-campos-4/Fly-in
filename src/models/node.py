@@ -35,3 +35,7 @@ class Node(BaseModel):
     color: str = Field(default="")
     max_drones: int = Field(default=1, ge=1)
     curr_drones: int = Field(default=0, ge=0)
+
+    def get_pos(self) -> tuple[int, int]:
+        """Return the coordinate position of the node."""
+        return (self.x, self.y)
