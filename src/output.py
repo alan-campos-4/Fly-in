@@ -106,7 +106,10 @@ def display_drone_paths(drones: list[Drone]) -> None:
     """Display the paths taken by each drone in the output."""
     drone_paths: dict[str, list[str]] = {}
     for d in drones:
-        path_str = str(d.path_f)
+        # Remove all instances of -1 and duplicates.
+        d_path = list(filter(lambda a: a != -1, d.turn_tracker))
+        d_path = list(dict.fromkeys(d_path))
+        path_str = str(d_path)
         if path_str not in drone_paths:
             drone_paths.update({path_str: []})
         drone_paths[path_str].append(str(d))

@@ -27,7 +27,7 @@ class Drone(BaseModel):
     ind: int
     path: tuple[int, ...]
     path_ind: int = Field(default=0)
-    path_f: list[int] = []
+    # path_f: list[int] = []
     pos: int = Field(default=0)
     curr_node: int = Field(default=-1)
     next_node: int = Field(default=-1)
@@ -36,7 +36,7 @@ class Drone(BaseModel):
     delivered: bool = Field(default=False)
     in_transit: bool = Field(default=False)
     on_track: bool = Field(default=False)
-    turn_tracker: dict[int, int] = {}
+    turn_tracker: list[int] = []
 
     def __str__(self) -> str:
         """Return the drone identifier string."""
@@ -49,8 +49,8 @@ class Drone(BaseModel):
             raise ValueError("The path is too short")
         self.curr_node = self.path[self.pos]
         self.next_node = self.path[self.pos + 1]
-        self.path_f.append(self.curr_node)
-        self.update_turn_tracker(0)
+        #self.path_f.append(self.curr_node)
+        self.update_turn_tracker()
         return self
 
     def move_to_next_node(self) -> None:
@@ -71,11 +71,11 @@ class Drone(BaseModel):
             self.next_node = -1
         else:
             self.next_node = self.path[self.pos + 1]
-        self.path_f.append(self.curr_node)
+        # self.path_f.append(self.curr_node)
 
-    def update_turn_tracker(self, turn: int) -> None:
+    def update_turn_tracker(self) -> None:
         """Add the current state of the drone to the turn_tracker."""
-        self.turn_tracker.update({turn: self.curr_node})
+        self.turn_tracker.append(self.curr_node)
 
 
 def create_drones(path: tuple[int, ...], size: int) -> list[Drone]:

@@ -1,5 +1,6 @@
 import pygame
 from typing import Any
+from .actors import DroneActor
 
 
 def draw_edge(screen: pygame.Surface, a: tuple[int, int], b: tuple[int, int],
@@ -25,6 +26,22 @@ def draw_node(screen: pygame.Surface, px: int, py: int, color: str,
         radius: The radius of the circle.
     """
     pygame.draw.circle(screen, color, (px, py), radius)
+    return screen
+
+
+def draw_drone(screen: pygame.Surface, d: DroneActor, font: pygame.Font) -> Any:
+    """
+    ...
+
+    Args:
+        d:      The drone to draw.
+        font:   The font the drone name will be rendered in.
+    """
+    text = font.render(d.text, True, 'white').convert_alpha()
+    text_rect = text.get_rect()
+    text_rect.center = d.rect.center
+    screen.blit(d.image, d.rect)
+    screen.blit(text, text_rect)
     return screen
 
 

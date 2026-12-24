@@ -26,10 +26,13 @@ def adjust_values(nodes: list[Node]):
 
 def get_middle_point(p1: tuple[int, int], p2: tuple[int, int]
                      ) -> tuple[int, int]:
-    """.."""
-    diff_x = (p2[0] - p1[0])
-    diff_y = (p2[1] - p1[1])
-    return int(p1[0] + (diff_x / 2)), int(p1[1] + (diff_y / 2))
+    """Find the middle point between two coordinates."""
+
+    def difference(d: int):
+        """Return middle point given the dimension."""
+        return (p1[d] + (p2[d] - p1[d])/2)
+
+    return int(difference(0)), int(difference(1))
 
 
 def get_node_positions(p: Parameters, dimension: int) -> list[int]:

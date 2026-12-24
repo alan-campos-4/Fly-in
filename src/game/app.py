@@ -1,13 +1,16 @@
 import pygame
-from .draw import draw_edge, draw_node, render_wrapped_text
+from .draw import draw_edge, draw_node, render_wrapped_text, draw_drone
 from .transform import get_node_positions, transform_radius, adjust_values, get_middle_point
 from .parameters import Parameters
+from .actors import DroneActor
 from src.models import Graph, Drone
+
 
 def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
     """Launch the game."""
 
     nodes = g.nodes
+    edges = g.edges
     adjust_values(nodes)
     x_set_size = max([n.x for n in nodes]) + 1
     y_set_size = max([n.y for n in nodes]) + 1
@@ -32,21 +35,32 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
     else:
         node_font_size = 25
     node_font = pygame.font.Font(None, size=node_font_size)
+    drone_font = pygame.font.Font(None, size=20)
     turn_font = pygame.font.Font(None, size=50)
     drone_img = pygame.image.load('assets/drone.svg')
     text_color = 'black'
     bg_color = 'white'
     turn_count = 0
 
+    drone_actors = [DroneActor(text=str(d), tracker=d.turn_tracker)
+                    for d in drones]
+    for p in drone_actors:
+        x, y = nodes[p.tracker[turn_count]].get_pos()
+        p.set_pos(x, y)
+
     running = True
     while running:
         screen.fill(bg_color)
 
-        for e in g.edges:
+        # ===
+
+        # Draw all the edges
+        for e in edges:
             na = nodes[e.node_a]
             nb = nodes[e.node_b]
             draw_edge(screen, na.get_pos(), nb.get_pos(), text_color)
 
+        # Draw all the nodes with their names and colors.
         for n in nodes:
             px = n.x
             py = n.y
@@ -67,43 +81,42 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
                 render_wrapped_text(screen, px, py, n.name, node_font,
                                     text_color, text_area)
 
-        for d in drones:
-            current_pos = d.turn_tracker[turn_count]
-            if current_pos == -1:
-                prev_pos = d.turn_tracker[turn_count - 1]
-                next_pos = d.turn_tracker[turn_count + 1]
-                prev_c = nodes[prev_pos].get_pos()
-                next_c = nodes[next_pos].get_pos()
-                print(prev_pos, "...", next_pos)
-                x, y = get_middle_point(next_c, prev_c)
-            else:
-                x, y = nodes[current_pos].get_pos()
-            print(d, x, y)
+        # Draw all the drones and control their movement.
+        for d in drone_actors:
+            d.movement()
+            draw_drone(screen, d, drone_font)
 
-            drone_text = node_font.render(f"{d}", True, 'white')
-            drone_text_r = drone_text.get_rect()
-            drone_img_r = drone_img.get_rect()
-            drone_text_r.center = (x, y)
-            drone_img_r.center = (x, y)
-            screen.blit(drone_img, drone_img_r)
-            screen.blit(drone_text, drone_text_r)
-
-        turn_text = turn_font.render(f"Turn {turn_count}", True, text_color)
-        screen.blit(turn_text, (10, 10))
+        prev_turn = turn_count
+        no_movement = all(not d.moving for d in drone_actors)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            # Modify the turn counter when -> or <- is pressed.
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_RIGHT:
-                    if turn_count < max_turns:
-                        turn_count += 1
-                if event.key == pygame.K_LEFT:
-                    if turn_count > 0:
-                        turn_count -= 1
                 if event.key == pygame.K_q:
                     running = False
+                if event.key == pygame.K_LEFT and no_movement:
+                    if turn_count > 0:
+                        turn_count -= 1
+                if event.key == pygame.K_RIGHT and no_movement:
+                    if turn_count < max_turns:
+                        turn_count += 1
+
+        if turn_count != prev_turn:
+            print(f"Turn {turn_count}")
+            for player in drone_actors:
+                new_node = player.tracker[turn_count]
+                if new_node == -1:
+                    prev_node = player.tracker[turn_count - 1]
+                    next_node = player.tracker[turn_count + 1]
+                    prev_c = nodes[prev_node].get_pos()
+                    next_c = nodes[next_node].get_pos()
+                    new_pos = get_middle_point(next_c, prev_c)
+                else:
+                    new_pos = nodes[new_node].get_pos()
+                print(f"{player.text}:  {new_node} {new_pos}")
+                player.start_moving(new_pos)
+
 
         pygame.display.flip()
 

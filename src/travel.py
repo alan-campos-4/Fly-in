@@ -175,7 +175,7 @@ def travel(g: Graph, drones: list[Drone], hide: bool) -> int:
                     moved.append(d)
                     if d.delivered:
                         delivered_count += 1
-            d.update_turn_tracker(turn)
+            d.update_turn_tracker()
         if moved:
             if not hide:
                 display_drones(term, moved, node_names, node_colors)
