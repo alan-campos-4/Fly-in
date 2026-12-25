@@ -2,14 +2,14 @@ from pydantic import BaseModel, Field, model_validator, ConfigDict
 from typing import Any
 from typing_extensions import Self
 import pygame
+import math
 
 
 class DroneActor(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
-
     image: pygame.Surface = pygame.image.load('assets/drone.svg')
     rect: Any = Field(default=None)
-    text: str
+    name: str
     speed: int = Field(default=5)
     tracker: list[int]
     moving: bool = False
@@ -17,29 +17,35 @@ class DroneActor(BaseModel):
 
     @model_validator(mode='after')
     def check_model(self) -> Self:
+        """Set the rect as the the rect of the image"""
         self.rect = self.image.get_rect()
         return self
-    
+
     def set_pos(self, x, y) -> None:
+        """Set the position of the actor."""
         self.rect.center = (x, y)
 
     def start_moving(self, new_pos) -> None:
-        self.moving = True
+        """Signal the actor to start moving, and give it a new destination."""
         self.destination = new_pos
+        self.moving = True
 
     def movement(self) -> None:
+        """While moving, change the actor's position gradually
+        until it reaches its destination."""
         if self.moving:
-            x, y = self.rect.center
-            dest_x, dest_y = self.destination
-            if dest_x != x or dest_y != y:
-                if dest_x > x:
-                    x += self.speed
-                elif dest_x < x:
-                    x -= self.speed
-                if dest_y > y:
-                    y += self.speed
-                elif dest_y < y:
-                    y -= self.speed
-            self.rect.center = (x, y)
-            if x == dest_x and y == dest_y:
+            multiplier = self.speed / 20
+            ax, ay = self.rect.center
+            bx, by = self.destination
+            if bx != ax or by != ay:
+                dx, dy = (bx - ax, by - ay)
+                stepx = dx * multiplier
+                if (dx > 0 and stepx < 1) or (dx < 0 and stepx > -1):
+                    stepx = dx
+                stepy = dy * multiplier
+                if (dy > 0 and stepy < 1) or (dy < 0 and stepy > -1):
+                    stepy = dy
+                self.rect.center = (ax + stepx, ay + stepy)
+                print(f"Steps taken {(stepx, stepy)}")
+            else:
                 self.moving = False

@@ -30,14 +30,13 @@ def draw_node(screen: pygame.Surface, px: int, py: int, color: str,
 
 
 def draw_drone(screen: pygame.Surface, d: DroneActor, font: pygame.Font) -> Any:
-    """
-    ...
+    """Draw a drone actor in the screen.
 
     Args:
         d:      The drone to draw.
         font:   The font the drone name will be rendered in.
     """
-    text = font.render(d.text, True, 'white').convert_alpha()
+    text = font.render(d.name, True, 'white').convert_alpha()
     text_rect = text.get_rect()
     text_rect.center = d.rect.center
     screen.blit(d.image, d.rect)

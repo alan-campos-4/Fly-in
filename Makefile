@@ -1,4 +1,4 @@
-NAME = fly_in.py
+NAME = __main__.py
 
 GREEN = "\033[0;32m"
 RED   = "\033[0;31m"

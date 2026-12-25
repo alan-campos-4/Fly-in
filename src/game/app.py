@@ -42,7 +42,7 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
     bg_color = 'white'
     turn_count = 0
 
-    drone_actors = [DroneActor(text=str(d), tracker=d.turn_tracker)
+    drone_actors = [DroneActor(name=str(d), tracker=d.turn_tracker)
                     for d in drones]
     for p in drone_actors:
         x, y = nodes[p.tracker[turn_count]].get_pos()
@@ -51,8 +51,6 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
     running = True
     while running:
         screen.fill(bg_color)
-
-        # ===
 
         # Draw all the edges
         for e in edges:
@@ -114,7 +112,7 @@ def launch_game(g: Graph, drones: list[Drone], max_turns: int) -> None:
                     new_pos = get_middle_point(next_c, prev_c)
                 else:
                     new_pos = nodes[new_node].get_pos()
-                print(f"{player.text}:  {new_node} {new_pos}")
+                print(f"{player.name}:  {new_node} {new_pos}")
                 player.start_moving(new_pos)
 
 
