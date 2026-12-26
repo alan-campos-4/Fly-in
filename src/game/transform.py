@@ -35,7 +35,7 @@ def get_middle_point(p1: tuple[int, int], p2: tuple[int, int]
     return int(difference(0)), int(difference(1))
 
 
-def get_node_positions(p: Parameters, dimension: int) -> list[int]:
+def get_node_positions(screen_size: int, grid_size: int) -> list[int]:
     """Create a list of coordinate positions where to place the nodes
     to be distributed across the screen.
 
@@ -47,24 +47,9 @@ def get_node_positions(p: Parameters, dimension: int) -> list[int]:
         a list of equidistant positions across the dimension.
     """
 
-    def get_equidistant_pos(p1: int, p2: int, parts: int):
-        """
-        Args:
-            p1:     the starting position.
-            p2:     the final position.
-            parts:  the parts the distance is divided into.
-
-        Returns:
-            the equidistant positions between two points
-        """
-        return list(numpy.linspace(p1, p2, parts))
-
     # 2 node values will need 1 separation, 3 node values will need 2, etc.
-    grid_size = p.grid_size[dimension]
-    sep = p.node_separator
-    center = p.screen_center[dimension]
-    screen_size = p.screen_size[dimension]
-
+    sep = 200
+    center = int(screen_size / 2)
     sep_count = grid_size - 1
     draw_space = sep * sep_count
     while draw_space > screen_size:
@@ -73,7 +58,7 @@ def get_node_positions(p: Parameters, dimension: int) -> list[int]:
     start = int(center - (draw_space / 2))
     end = int(center + (draw_space / 2))
 
-    return get_equidistant_pos(start, end, grid_size)
+    return list(numpy.linspace(start, end, grid_size))
 
 
 def transform_radius(range_x: int, range_y: int) -> int:
