@@ -1,12 +1,9 @@
-from pydantic import BaseModel, Field, model_validator, ConfigDict
-from typing import Any
-from typing_extensions import Self
 import pygame
 import math
 
 
-class DroneActor(BaseModel):
-    """An actor that represents a drone that will traverse the Graph in Pygame
+class DroneActor():
+    """An actor that represents a drone that will traverse the Graph in Pygame.
 
     Variables:
         image:      The drone image.
@@ -19,39 +16,40 @@ class DroneActor(BaseModel):
         dest:       The actor's destination position during movement.
         diff:       The distance between the start and destination.
     """
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-    image: pygame.Surface = pygame.image.load('assets/drone.svg')
-    rect: Any = Field(default=None)
-    name: str
-    speed: int = Field(default=5)
-    tracker: list[int]
-    moving: bool = False
-    start: tuple[int, int] = (0, 0)
-    dest: tuple[int, int] = (0, 0)
-    diff: tuple[int, int] = (0, 0)
+    start: tuple[int, int]
+    dest: tuple[int, int]
+    diff: tuple[int, int]
 
-    @model_validator(mode='after')
-    def check_model(self) -> Self:
-        """Set the rect as the the rect of the image"""
+    def __init__(self, name: str, tracker: list[int]) -> None:
+        self.image = pygame.image.load('assets/drone.svg')
         self.rect = self.image.get_rect()
-        return self
+        self.speed = 5
+        self.name = name
+        self.tracker = tracker
+        self.moving = False
 
-    def set_pos(self, x, y) -> None:
+    def get_pos(self) -> tuple[int, int]:
+        """Return the position of the actor."""
+        return self.rect.center
+
+    def set_pos(self, x: int, y: int) -> None:
         """Set the position of the actor."""
         self.rect.center = (x, y)
 
-    def start_moving(self, new_pos) -> None:
+    def start_moving(self, new_pos: tuple[int, int,]) -> None:
         """Signal the actor to start moving towards a new destination."""
         self.start = self.rect.center
         self.dest = new_pos
-        self.diff = (self.dest[0] - self.start[0], self.dest[1] - self.start[1])
+        self.diff = (self.dest[0] - self.start[0],
+                     self.dest[1] - self.start[1])
         self.moving = True
 
     def movement(self) -> None:
         """While moving, change the actor's position gradually
         until it reaches its destination."""
 
-        def check_bounds(curr_pos, diff, destination) -> float:
+        def advance_in_bounds(curr_pos: int, diff: int, destination: int
+                              ) -> float:
             """
             Args:
                 curr_pos:   The current position of the actor.
@@ -76,6 +74,6 @@ class DroneActor(BaseModel):
             if bx == ax and by == ay:
                 self.moving = False
             else:
-                nx = check_bounds(ax, self.diff[0], bx)
-                ny = check_bounds(ay, self.diff[1], by)
+                nx = advance_in_bounds(ax, self.diff[0], bx)
+                ny = advance_in_bounds(ay, self.diff[1], by)
                 self.rect.center = (math.ceil(nx), math.ceil(ny))

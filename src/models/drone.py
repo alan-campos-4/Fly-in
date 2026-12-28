@@ -49,7 +49,6 @@ class Drone(BaseModel):
             raise ValueError("The path is too short")
         self.curr_node = self.path[self.pos]
         self.next_node = self.path[self.pos + 1]
-        #self.path_f.append(self.curr_node)
         self.update_turn_tracker()
         return self
 
@@ -71,7 +70,6 @@ class Drone(BaseModel):
             self.next_node = -1
         else:
             self.next_node = self.path[self.pos + 1]
-        # self.path_f.append(self.curr_node)
 
     def update_turn_tracker(self) -> None:
         """Add the current state of the drone to the turn_tracker."""

@@ -8,9 +8,9 @@ def draw_edge(screen: pygame.Surface, a: tuple[int, int], b: tuple[int, int],
     """Draw an line, representing an edge, across the screen.
 
     Args:
-        a_x, a_y:   The coordinates of the start of the line.
-        b_x, b_y:   The coordinates of the end of the line.
-        color:      The color the line will have.
+        a:      The coordinates of the start of the line.
+        b:      The coordinates of the end of the line.
+        color:  The color the line will have.
     """
     pygame.draw.line(screen, color, (a[0], a[1]), (b[0], b[1]), 6)
     return screen
@@ -29,7 +29,8 @@ def draw_node(screen: pygame.Surface, px: int, py: int, color: str,
     return screen
 
 
-def draw_drone(screen: pygame.Surface, d: DroneActor, font: pygame.Font) -> Any:
+def draw_drone(screen: pygame.Surface, d: DroneActor,
+               font: pygame.Font) -> Any:
     """Draw a drone actor in the screen.
 
     Args:

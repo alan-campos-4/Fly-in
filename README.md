@@ -783,7 +783,22 @@ This is true for other maps, but this one has the largest difference between opt
 - README: regular output vs verbose output
 - README: cli flags
 - README: Pygame Representation
+
+**
+The grid is built such that for any node position (x,y), grid[y][x] will be a screen coordinate where the node will be drawn. These coordinates will be equidistant and centered on the screen.
+For example, imagine a window with the following parameters:
+        size = 800, 600
+        nodes = [(0,0), (1,0), (2,1), (2,-1), (3,0), (4,0)]
+    the resulting grid will be
+        [[ (200,200) (300,200) (400,200) (500,200) (600,200) ],
+         [ (200,300) (300,300) (400,300) (500,300) (600,300) ],
+         [ (200,400) (300,400) (400,400) (500,400) (600,400) ]]
+**
+
+- Pygame:
+    - build grid
+    - place turn text
+    - docstrings
 - Pygame: make node radius scale with size
 - Pygame: make font size scale with size
 - Pygame: upgrade text wrapping
-- Pygame: get parameters from file
