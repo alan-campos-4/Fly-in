@@ -8,14 +8,14 @@ def find_all_colors() -> list[str]:
     res = set()
     opts = get_options()
     for filename, _ in opts.values():
-        print(f"Checking {filename}...")
         try:
             g: Graph = get_data_from_file('maps/' + filename)
         except Exception as e:
             print(e)
         else:
-            for n in g.nodes.values():
+            for n in g.nodes:
                 res.add(n.color)
+    print(f"{len(res)} colors found.")
     return list(res)
 
 

@@ -11,6 +11,7 @@ class DroneActor():
         name:       The name of the represented drone.
         speed:      The speed at which the actor will travel.
         tracker:    The represented drone's recorded movements.
+        coordinates:    The list of screen coordinates the actor will occupy.
         moving:     True if the actor is currently moving.
         start:      The actor's starting position during movement.
         dest:       The actor's destination position during movement.
@@ -26,15 +27,16 @@ class DroneActor():
         self.speed = 5
         self.name = name
         self.tracker = tracker
+        self.coordinates = []
         self.moving = False
 
     def get_pos(self) -> tuple[int, int]:
         """Return the position of the actor."""
         return self.rect.center
 
-    def set_pos(self, x: int, y: int) -> None:
+    def set_pos(self, pos: tuple[int, int]) -> None:
         """Set the position of the actor."""
-        self.rect.center = (x, y)
+        self.rect.center = pos
 
     def start_moving(self, new_pos: tuple[int, int,]) -> None:
         """Signal the actor to start moving towards a new destination."""

@@ -29,6 +29,8 @@ def apply_color(term: Terminal, name: str, color: str) -> Any:
 
     if color == 'rainbow':
         return rainbow(term, name)
+    if color == 'black':
+        return term.grey(name)
     else:
         try:
             return getattr(term, color)(name)

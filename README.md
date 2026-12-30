@@ -796,7 +796,6 @@ For example, imagine a window with the following parameters:
 **
 
 - Pygame:
-    - build grid
     - place turn text
     - docstrings
 - Pygame: make node radius scale with size

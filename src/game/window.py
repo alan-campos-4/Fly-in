@@ -10,8 +10,7 @@ class Window():
     A window ...
 
     Variables:
-        surface:        the Pygame surface where all the objects will be
-                            displayed.
+        surface:        the screen where the objects will be displayed.
         rect:           the rectangular area of the surface.
         clock:          the clock.
         delta:          ...
@@ -63,14 +62,14 @@ class Window():
         self.node_font = pygame.font.Font(None, size=node_font_size)
         self.drone_font = pygame.font.Font(None, size=20)
         self.turn_font = pygame.font.Font(None, size=50)
-        self.set_drones_on_start()
+        self.set_drone_coordinates()
 
     # =============================================
     #   MAIN LOOP
     # =============================================
 
     def main_loop(self) -> None:
-        """The main loop"""
+        """The main loop."""
         self.running = True
         while self.running:
 
@@ -85,7 +84,11 @@ class Window():
             if self.turn != prev_turn:
                 print(f"Turn {self.turn}")
                 for drone in self.drone_actors:
-                    self.make_drone_move(drone)
+                    curr_coord = drone.get_pos()
+                    new_coord = drone.coordinates[self.turn]
+                    if curr_coord != new_coord:
+                        print(f"{drone.name}:  {curr_coord} {new_coord}")
+                        drone.start_moving(new_coord)
 
             pygame.display.flip()
             self.delta = self.clock.tick(self.fps) * 0.001
@@ -117,7 +120,6 @@ class Window():
         """Display everything on the screen."""
         # Draw the background
         self.surface.fill(self.bg_color)
-
         # Draw all the edges
         for e in self.edges:
             pos_a = self.get_coords_from_node(e.node_a)
@@ -149,23 +151,6 @@ class Window():
             d.movement()
             draw_drone(self.surface, d, self.drone_font)
 
-    def make_drone_move(self, drone: DroneActor) -> None:
-        """Check the drone tracker to see if the drone actor needs to
-        start moving to different point in the grid."""
-        curr_pos = drone.get_pos()
-        new_node = drone.tracker[self.turn]
-        if new_node == -1:
-            prev_node = drone.tracker[self.turn - 1]
-            next_node = drone.tracker[self.turn + 1]
-            prev_pos = self.get_coords_from_node(prev_node)
-            next_pos = self.get_coords_from_node(next_node)
-            new_pos = get_middle_point(next_pos, prev_pos)
-        else:
-            new_pos = self.get_coords_from_node(new_node)
-        if curr_pos != new_pos:
-            print(f"{drone.name}:  {new_node} {new_pos}")
-            drone.start_moving(new_pos)
-
     # =============================================
     #   INITIALIZING FUNCTIONS
     # =============================================
@@ -182,11 +167,19 @@ class Window():
                 grid_x.append((int(x), int(y)))
             self.grid.append(grid_x)
 
-    def set_drones_on_start(self) -> None:
-        """Place the drone actors on the starting position in the grid."""
+    def set_drone_coordinates(self) -> None:
+        """Store in every drone actor all the possible coordinates it can be
+        drawn in, and place them at the start."""
         for d in self.drone_actors:
-            x, y = self.get_coords_from_node(d.tracker[self.turn])
-            d.set_pos(x, y)
+            for i in range(len(d.tracker)):
+                if d.tracker[i] == -1:
+                    prev_coord = self.get_coords_from_node(d.tracker[i - 1])
+                    prev_coord = self.get_coords_from_node(d.tracker[i + 1])
+                    new_coord = get_middle_point(prev_coord, new_coord)
+                else:
+                    new_coord = self.get_coords_from_node(d.tracker[i])
+                d.coordinates.append(new_coord)
+            d.set_pos(d.coordinates[0])
 
     # =============================================
     #   GRID COORDINATE FUNCTIONS

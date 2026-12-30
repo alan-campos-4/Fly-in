@@ -5,7 +5,8 @@ from .parser import get_options, get_data_from_file
 from .pathfinder import find_paths
 from .travel import travel
 from .output import (
-    display_nodes, display_paths, display_drone_paths, evaluate_map
+    display_nodes, display_paths, display_drone_paths, evaluate_map,
+    apply_color
 )
 
 
@@ -14,5 +15,5 @@ __all__ = [
     'get_options', 'get_data_from_file', 'find_paths', 'travel',
     'display_nodes', 'display_paths', 'display_drone_paths', 'evaluate_map',
     'launch_game',
-    'display_drones', 'Drone', 'Node'
+    'display_drones', 'Drone', 'Node', 'apply_color'
 ]
