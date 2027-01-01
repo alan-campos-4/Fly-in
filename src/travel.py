@@ -1,7 +1,6 @@
-from blessed import Terminal
 from .models import Graph, Node, Edge, Drone
 from .errors import MovementError
-from .output import display_drones
+from .output import display_drones, get_color_hex_dictionary
 
 
 def find_edge_to_travel(edges: list[Edge],
@@ -151,15 +150,14 @@ def travel(g: Graph, drones: list[Drone], hide: bool) -> int:
     node_names = [n.name for n in nodes]
     node_colors = [n.color for n in nodes]
     room_to_change = g.n_paths > 1
-
-    if not hide:
-        term = Terminal()
     turn: int = 0
     delivered_count: int = 0
 
-    # Set the start node with all drones in it.
+    # Before traversal, all drones are located at the start.
     nodes[g.start].curr_drones = n_drones
 
+    if not hide:
+        clib = get_color_hex_dictionary()
     while delivered_count < n_drones:
         turn += 1
         moved = []
@@ -178,7 +176,7 @@ def travel(g: Graph, drones: list[Drone], hide: bool) -> int:
             d.update_turn_tracker()
         if moved:
             if not hide:
-                display_drones(term, moved, node_names, node_colors)
+                display_drones(clib, moved, node_names, node_colors)
         else:
             raise MovementError("The drones are unable to move")
         for n in nodes:

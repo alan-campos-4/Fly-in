@@ -1,6 +1,6 @@
 import pygame
 from src.models import Node, Edge
-from .draw import draw_edge, draw_node, render_wrapped_text, draw_drone
+from .draw import draw_edge, draw_node, draw_drone, render_text, render_wrapped_text
 from .transform import get_node_positions, transform_radius, get_middle_point
 from .actors import DroneActor
 
@@ -82,12 +82,10 @@ class Window():
                 self.on_event(event, no_movement)
 
             if self.turn != prev_turn:
-                print(f"Turn {self.turn}")
                 for drone in self.drone_actors:
                     curr_coord = drone.get_pos()
                     new_coord = drone.coordinates[self.turn]
                     if curr_coord != new_coord:
-                        print(f"{drone.name}:  {curr_coord} {new_coord}")
                         drone.start_moving(new_coord)
 
             pygame.display.flip()
@@ -120,6 +118,8 @@ class Window():
         """Display everything on the screen."""
         # Draw the background
         self.surface.fill(self.bg_color)
+        # Draw the turn display.
+        render_text(self.surface, (100, 100), f"Turn {self.turn}", self.turn_font, self.text_color)
         # Draw all the edges
         for e in self.edges:
             pos_a = self.get_coords_from_node(e.node_a)
@@ -128,23 +128,22 @@ class Window():
         # Draw all the nodes with their names and colors.
         for n in self.nodes:
             pos = self.get_coords_from_pos(n.get_pos())
-            px = pos[0]
-            py = pos[1]
             col = n.color
             radius = transform_radius(self.x_grid_size, self.y_grid_size)
             text_area = radius * 2 - 20
             if col == 'rainbow':
-                draw_node(self.surface, px, py, 'red', radius)
-                draw_node(self.surface, px, py, 'orange', int(radius * 0.8))
-                draw_node(self.surface, px, py, 'yellow', int(radius * 0.6))
-                draw_node(self.surface, px, py, 'green', int(radius * 0.4))
+                draw_node(self.surface, pos, 'red', radius)
+                draw_node(self.surface, pos, 'orange', int(radius * 0.8))
+                draw_node(self.surface, pos, 'yellow', int(radius * 0.6))
+                draw_node(self.surface, pos, 'green', int(radius * 0.4))
+                draw_node(self.surface, pos, 'blue', int(radius * 0.2))
             else:
-                draw_node(self.surface,  px, py, col, radius)
+                draw_node(self.surface,  pos, col, radius)
             if col == 'black':
-                render_wrapped_text(self.surface, px, py, n.name,
+                render_wrapped_text(self.surface, pos, n.name,
                                     self.node_font, 'white', text_area)
             else:
-                render_wrapped_text(self.surface, px, py, n.name,
+                render_wrapped_text(self.surface, pos, n.name,
                                     self.node_font, self.text_color, text_area)
         # Draw all the drones and control their movement.
         for d in self.drone_actors:
@@ -174,8 +173,8 @@ class Window():
             for i in range(len(d.tracker)):
                 if d.tracker[i] == -1:
                     prev_coord = self.get_coords_from_node(d.tracker[i - 1])
-                    prev_coord = self.get_coords_from_node(d.tracker[i + 1])
-                    new_coord = get_middle_point(prev_coord, new_coord)
+                    next_coord = self.get_coords_from_node(d.tracker[i + 1])
+                    new_coord = get_middle_point(prev_coord, next_coord)
                 else:
                     new_coord = self.get_coords_from_node(d.tracker[i])
                 d.coordinates.append(new_coord)

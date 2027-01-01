@@ -1,15 +1,16 @@
 from .color_all import find_all_colors
 import matplotlib.colors as mcolors
+from colorist import hex
 
 
 if __name__ == "__main__":
     colors = find_all_colors()
     colors.sort()
     colors.remove('rainbow')
-    
+
     colors_m = mcolors.CSS4_COLORS
-    for color, hex_ in colors_m.items():
-        print(color, hex_)
+    for color in colors:
+        hex(color, colors_m[color])
     """
     for c in colors:
         try:

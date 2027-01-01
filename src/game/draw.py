@@ -16,7 +16,7 @@ def draw_edge(screen: pygame.Surface, a: tuple[int, int], b: tuple[int, int],
     return screen
 
 
-def draw_node(screen: pygame.Surface, px: int, py: int, color: str,
+def draw_node(screen: pygame.Surface, pos: tuple[int, int], color: str,
               radius: int) -> Any:
     """Draw a circle, representing a node, in the screen.
 
@@ -25,7 +25,7 @@ def draw_node(screen: pygame.Surface, px: int, py: int, color: str,
         color:  The color the circle will have.
         radius: The radius of the circle.
     """
-    pygame.draw.circle(screen, color, (px, py), radius)
+    pygame.draw.circle(screen, color, pos, radius)
     return screen
 
 
@@ -42,6 +42,14 @@ def draw_drone(screen: pygame.Surface, d: DroneActor,
     text_rect.center = d.rect.center
     screen.blit(d.image, d.rect)
     screen.blit(text, text_rect)
+    return screen
+
+
+def render_text(screen: pygame.Surface, pos: tuple[int, int], text: str,
+                font: pygame.Font, color: str) -> Any:
+    """."""
+    rtext = font.render(text, True, color).convert_alpha()
+    screen.blit(rtext, pos)
     return screen
 
 
@@ -81,7 +89,7 @@ def wrap_text(text: str, font: pygame.Font, width: int) -> list[str]:
     return wrapped_lines
 
 
-def render_wrapped_text(screen: pygame.Surface, px: int, py: int,
+def render_wrapped_text(screen: pygame.Surface, pos: tuple[int, int],
                         text: str, font: pygame.Font, color: str,
                         width: int) -> Any:
     """Draw the given text in the given font centered in the position.
@@ -99,8 +107,9 @@ def render_wrapped_text(screen: pygame.Surface, px: int, py: int,
 
     line_height = font.get_linesize()
     text_space = line_height * (len(lines) - 1)
-    start = py - int(text_space / 2)
+    start = pos[1] - int(text_space / 2)
 
+    px = pos[0]
     for y, line in enumerate(rendered):
         line_rect = line.get_rect()
         line_rect.center = (px, start + y * line_height)

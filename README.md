@@ -595,6 +595,8 @@ Here is a breakdown of what happens each turn:
 
 - [uv - documentation](https://docs.astral.sh/uv)
 - [Dijkstra's algorithm - Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
+- [List of named colors - Matplotlib](https://matplotlib.org/stable/gallery/color/named_colors.html)
+- [Print Text with Hex Color Codes - Colorist for Python](https://jakob-bagterp.github.io/colorist-for-python/reference/extended-colors/hex/#colorhexhex)
 
 #### Guides
 
@@ -783,6 +785,7 @@ This is true for other maps, but this one has the largest difference between opt
 - README: regular output vs verbose output
 - README: cli flags
 - README: Pygame Representation
+- README: colors
 
 **
 The grid is built such that for any node position (x,y), grid[y][x] will be a screen coordinate where the node will be drawn. These coordinates will be equidistant and centered on the screen.

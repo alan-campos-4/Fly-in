@@ -12,6 +12,7 @@ dependencies = [
     "mypy>=2.5.0",
     "numpy>=2.2.6",
     "matplotlib>=3.10.9",
+    "colorist>=1.8.16",
 ]
 
 [tool.mypy]

@@ -27,7 +27,7 @@ class DroneActor():
         self.speed = 5
         self.name = name
         self.tracker = tracker
-        self.coordinates = []
+        self.coordinates: list[tuple[int, int]] = []
         self.moving = False
 
     def get_pos(self) -> tuple[int, int]:
